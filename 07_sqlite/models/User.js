@@ -14,7 +14,9 @@ export const count = () => {
     const sql = "SELECT COUNT(*) AS count FROM users;";
     // TODO: SQL を準備: db.prepare(sql) を statement に入れる
     // TODO: 1件取得: statement.get()
-    const count = 0;
+    const statement = db.prepare(sql);
+    const row = statement.get();
+    const count = row.count;
     return { count, sql };
 };
 
@@ -22,6 +24,8 @@ export const findByEmail = (email) => {
     const sql = "SELECT id, name, email, created_at FROM users WHERE email = ?;";
     // TODO: SQL を準備: db.prepare(sql) を statement に入れる
     // TODO: プレースホルダに渡す値を指定して全件取得: statement.all(email)
-    const users = { rows: [] };
+    const statement = db.prepare(sql);
+    const rows = statement.all(email);
+    const users = { rows };
     return { users, sql: format(sql, [email]) };
 };
