@@ -37,7 +37,7 @@ export const insert = ({ user_id, content }) => {
 
 export const update = (id, content) => {
     // TODO: 更新する列は SET、絞り込み列は id
-    const sql = "UPDATE feeds ____2____ content = ? WHERE ____3____ = ?;";
+    const sql = "UPDATE feeds SET content = ? WHERE id = ?;";
     const params = [content, Number(id)];
     try {
         const statement = db.prepare(sql);
@@ -85,11 +85,11 @@ export const insertInjection = ({ user_id, content }) => {
 
 export const destroy = (id) => {
     // TODO: 削除対象の絞り込み列: id
-    const sql = "DELETE FROM feeds WHERE ____7____ = ?;";
+    const sql = "DELETE FROM feeds WHERE id = ?;";
     try {
         // TODO: DELETE の実行: run()
         const statement = db.prepare(sql);
-        const result = statement.____8____(Number(id));
+        const result = statement.run(Number(id));
         const changes = result.changes;
         return { id, changes, errors: [], sql: format(sql, [Number(id)]) };
     } catch (error) {
