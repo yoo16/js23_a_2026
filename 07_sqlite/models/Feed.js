@@ -21,7 +21,7 @@ export const fetchAll = (limit = 20) => {
 
 export const insert = ({ user_id, content }) => {
     // TODO: INSERT: user_id, content : プレースホルダ2つ: ?, ? 
-    const sql = "";
+    const sql = "INSERT INTO feeds (user_id, content) VALUES (?, ?);";
     // user_id と content をバインドするためのパラメータ
     const params = [Number(user_id), content];
     try {
