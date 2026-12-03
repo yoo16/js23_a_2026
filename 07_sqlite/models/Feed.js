@@ -57,17 +57,17 @@ export const insertTwice = ({ user_id, fail = false }) => {
     const sql1 = format(sql, [Number(user_id), 'トランザクション1']);
     const sql2 = format(sql, [Number(user_id), 'トランザクション2']);
     // TODO: トランザクション開始: BEGIN
-    db.exec('____4____');
+    db.exec('BEGIN;');
     try {
         statement.run(Number(user_id), 'トランザクション1');
         if (fail) throw new Error('わざと失敗させました (1件目も取り消されます)');
         statement.run(Number(user_id), 'トランザクション2');
         // TODO: 確定: COMMIT
-        db.exec('____5____');
+        db.exec('COMMIT;');
         return { errors: [], sql: `BEGIN;\n${sql1}\n${sql2}\nCOMMIT;` };
     } catch (error) {
         // TODO: 失敗時に取り消し: ROLLBACK
-        db.exec('____6____');
+        db.exec('ROLLBACK;');
         return { errors: [{ msg: error.message }], sql: `BEGIN;\n${sql1}\n-- エラー\nROLLBACK;` };
     }
 };
