@@ -22,6 +22,7 @@ export const count = () => {
 
 export const findByEmail = (email) => {
     const sql = "SELECT id, name, email, created_at FROM users WHERE email = ?;";
+    // const sql = "SELECT id, name, email, created_at FROM users WHERE email LIKE ?;";
     // TODO: SQL を準備: db.prepare(sql) を statement に入れる
     // TODO: プレースホルダに渡す値を指定して全件取得: statement.all(email)
     const statement = db.prepare(sql);
