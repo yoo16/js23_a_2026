@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>レイアウトで共通部分をまとめる | Café Blanc で学ぶ EJS</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+
+<body>
+  <nav class="site-nav">
+    <div class="in">
+      <a class="logo" href="/">Café Blanc</a>
+      <ul>
+        <li><a class="link" href="index.html">HOME</a></li>
+        <li><a class="link" href="basic.html">BASIC</a></li>
+        <li><a class="link" href="tags.html">TAGS</a></li>
+        <li><a class="link" href="control.html">CONTROL</a></li>
+        <li><a class="link on" href="layout.html">LAYOUT</a></li>
+        <li><a class="link" href="checklist.html">CHECK LIST</a></li>
+        <li><a class="link" href="/" target="_blank">SITE ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="copy">
+      <small>LESSON 08-4</small>
+      <h1>レイアウトで共通部分をまとめる</h1>
+      <p>ナビやフッターなど、全ページで同じ部分を layout.ejs にまとめて、ページ本体だけを書けるようにします。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>レイアウトとは</h2>
+<p>
+  ナビゲーションやフッターは、どのページでも同じです。ページごとに書くと、お店の情報が変わるたびに、すべてのファイルを直すことになります。
+  <b>レイアウト</b>は、共通の枠を 1 つのファイル（<code>layout.ejs</code>）にまとめ、<b>ページ本体だけを差し込む</b>仕組みです。
+</p>
+<figure>
+  <img src="layout_flow.svg" alt="レイアウトの仕組み: index.ejs のページ本体を layout.ejs の body に挿入し、完成した HTML をブラウザに表示する" width="640">
+</figure>
+<p class="note">EJS 自体には、レイアウトの機能がありません。Express 用のパッケージ <code>express-ejs-layouts</code> を追加して使います。</p>
+    </section>
+
+    <section>
+      <h2>express-ejs-layouts を使えるようにする</h2>
+<p>パッケージをインストールし、Express でレイアウトを有効にします。</p>
+<div class="code">
+  <div class="bar"><span>ターミナル</span><span>sh</span></div>
+  <pre><code>npm i express-ejs-layouts</code></pre>
+</div>
+<div class="code">
+  <div class="bar"><span>server.js</span><span>js</span></div>
+  <pre><code><span class="c">// レイアウトを有効にする（ルーティングより前に書く）</span>
+app.use(expressLayouts);
+app.set(<span class="s">'layout'</span>, <span class="s">'layout'</span>); <span class="c">// views/layout.ejs</span>
+
+<span class="c">// 全ページで使う値は app.locals に入れる</span>
+app.locals.siteName = process.env.SITE_NAME || <span class="s">'Café Blanc'</span>;</code></pre>
+</div>
+<table>
+  <thead><tr><th>書き方</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code>app.use(expressLayouts)</code></td><td>レイアウト機能を有効にする</td></tr>
+    <tr><td><code>app.set('layout', 'layout')</code></td><td>使うレイアウトファイルを指定する（views/layout.ejs）</td></tr>
+    <tr><td><code>app.locals.siteName = '...'</code></td><td>全ページ・レイアウト・部品で使える値を登録する</td></tr>
+  </tbody>
+</table>
+<p class="warn"><b>注意:</b> <code>app.use(expressLayouts)</code> は、<b>ルーティングより前</b>に書きます。後ろに書くと、先に登録されたルーティングの <code>render()</code> には、レイアウトが適用されません。</p>
+    </section>
+
+    <section>
+      <h2>layout.ejs を書く</h2>
+<p>
+  共通の部分を書き、ページ本体が入る場所に <code>&lt;%- body %&gt;</code> を置きます。
+  <code>body</code> には、<code>res.render()</code> で表示したページ（<code>index.ejs</code> など）の HTML が入ります。
+  各ページには、<code>&lt;html&gt;</code> や <code>&lt;head&gt;</code> を書かず、<b>本体だけ</b>を書きます。
+</p>
+<div class="code">
+  <div class="bar"><span>views/layout.ejs</span><span>ejs</span></div>
+  <pre><code>&lt;!DOCTYPE html<span class="t">&gt;</span>
+<span class="t">&lt;html</span> lang="ja"<span class="t">&gt;</span>
+
+<span class="t">&lt;head</span><span class="t">&gt;</span>
+  <span class="t">&lt;meta</span> charset="UTF-8"<span class="t">&gt;</span>
+  <span class="t">&lt;meta</span> name="viewport" content="width=device-width, initial-scale=1.0"<span class="t">&gt;</span>
+  <span class="t">&lt;title</span><span class="t">&gt;</span><span class="e">&lt;%= title %&gt;</span> | <span class="e">&lt;%= siteName %&gt;</span><span class="t">&lt;/title</span><span class="t">&gt;</span>
+  <span class="t">&lt;link</span> rel="stylesheet" href="/css/site.css"<span class="t">&gt;</span>
+<span class="t">&lt;/head</span><span class="t">&gt;</span>
+
+<span class="t">&lt;body</span><span class="t">&gt;</span>
+  <span class="e">&lt;%- include('components/header') %&gt;</span>
+
+  <span class="t">&lt;main</span><span class="t">&gt;</span>
+    <span class="e">&lt;%- body %&gt;</span>
+  <span class="t">&lt;/main</span><span class="t">&gt;</span>
+
+  <span class="e">&lt;%- include('components/footer') %&gt;</span>
+<span class="t">&lt;/body</span><span class="t">&gt;</span>
+
+<span class="t">&lt;/html</span><span class="t">&gt;</span></code></pre>
+</div>
+<table>
+  <thead><tr><th>書き方</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;%- body %&gt;</code></td><td>ページ本体が入る場所（<code>body</code> は決まった名前）</td></tr>
+    <tr><td><code>&lt;%- include('components/header') %&gt;</code></td><td>共通の部品を読み込む</td></tr>
+    <tr><td><code>&lt;%= title %&gt;</code></td><td>ページごとに変わる値を表示する（render() で渡す）</td></tr>
+    <tr><td><code>&lt;%= siteName %&gt;</code></td><td>app.locals に登録した、全ページ共通の値を表示する</td></tr>
+  </tbody>
+</table>
+<p class="note"><code>body</code> は HTML の文章なので、エスケープなしの <code>&lt;%- %&gt;</code> で出力します。<code>&lt;%= body %&gt;</code> にすると、タグが文字として表示されてしまいます。</p>
+    </section>
+
+    <section>
+      <h2>include で部品にする</h2>
+<p>
+  ヘッダーやフッターなど、一部分の部品は、<code>&lt;%- include('パス') %&gt;</code> で別の EJS ファイルから読み込めます。
+</p>
+<div class="code">
+  <div class="bar"><span>views/components/header.ejs</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;header</span> class="site-header"<span class="t">&gt;</span>
+  <span class="t">&lt;a</span> class="logo" href="/"<span class="t">&gt;</span><span class="e">&lt;%= siteName %&gt;</span><span class="t">&lt;/a</span><span class="t">&gt;</span>
+  <span class="t">&lt;nav</span><span class="t">&gt;</span>
+    <span class="t">&lt;a</span> href="/"<span class="t">&gt;</span>TOP<span class="t">&lt;/a</span><span class="t">&gt;</span>
+    <span class="t">&lt;a</span> href="/menu"<span class="t">&gt;</span>MENU<span class="t">&lt;/a</span><span class="t">&gt;</span>
+    <span class="t">&lt;a</span> href="/guide/"<span class="t">&gt;</span>GUIDE<span class="t">&lt;/a</span><span class="t">&gt;</span>
+  <span class="t">&lt;/nav</span><span class="t">&gt;</span>
+<span class="t">&lt;/header</span><span class="t">&gt;</span></code></pre>
+</div>
+<div class="code">
+  <div class="bar"><span>views/components/footer.ejs</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;footer</span> class="site-footer"<span class="t">&gt;</span>
+  <span class="t">&lt;p</span><span class="t">&gt;</span>&amp;copy; <span class="e">&lt;%= new Date().getFullYear() %&gt;</span> <span class="e">&lt;%= siteName %&gt;</span>. All Rights Reserved.<span class="t">&lt;/p</span><span class="t">&gt;</span>
+<span class="t">&lt;/footer</span><span class="t">&gt;</span></code></pre>
+</div>
+<h3>データを渡して、繰り返し使う部品</h3>
+<p>
+  <code>include</code> の第 2 引数に、オブジェクトを渡すと、部品の中で<b>その変数が使えます</b>。
+  トップページの新作メニューは、<b>1 枚ぶんのカードを部品（<code>card.ejs</code>）</b>にして、<code>forEach</code> の中で、メニュー（<code>item</code>）を渡して繰り返し表示しています。
+  店舗情報も、部品（<code>shop-info.ejs</code>）にして、お店の情報（<code>shop</code>）を渡しています。
+</p>
+<p class="label">1. 部品: item を受け取って、1 枚ぶんのカードを作る</p>
+<div class="code">
+  <div class="bar"><span>views/components/card.ejs</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;a</span> class="card" href="/menu/<span class="e">&lt;%= item.id %&gt;</span>"<span class="t">&gt;</span>
+  <span class="t">&lt;span</span> class="badge new"<span class="t">&gt;</span>NEW<span class="t">&lt;/span</span><span class="t">&gt;</span>
+  <span class="t">&lt;strong</span><span class="t">&gt;</span><span class="e">&lt;%= item.name %&gt;</span><span class="t">&lt;/strong</span><span class="t">&gt;</span>
+  <span class="t">&lt;span</span> class="text"<span class="t">&gt;</span><span class="e">&lt;%= item.description %&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+  <span class="t">&lt;span</span> class="price"<span class="t">&gt;</span><span class="e">&lt;%= item.price %&gt;</span>円<span class="t">&lt;/span</span><span class="t">&gt;</span>
+<span class="t">&lt;/a</span><span class="t">&gt;</span></code></pre>
+</div>
+<p class="label">2. ページ: 繰り返しの中で include して、item を渡す</p>
+<div class="code">
+  <div class="bar"><span>views/index.ejs（一部）</span><span>ejs</span></div>
+  <pre><code><span class="e">&lt;% newItems.forEach((item) =&gt; { %&gt;</span>
+<span class="e">&lt;%- include('components/card', { item }) %&gt;</span>
+<span class="e">&lt;% }) %&gt;</span></code></pre>
+</div>
+<p class="label">3. 店舗情報も、同じように部品にして include する</p>
+<div class="code">
+  <div class="bar"><span>views/index.ejs（一部）</span><span>ejs</span></div>
+  <pre><code><span class="e">&lt;%- include('components/shop-info', { shop }) %&gt;</span></code></pre>
+</div>
+<table>
+  <thead><tr><th>書き方</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;%- include('components/card', { item }) %&gt;</code></td><td>card.ejs を読み込み、変数 item を渡す（{ item } は { item: item } の省略形）</td></tr>
+    <tr><td><code>&lt;%= item.name %&gt;（card.ejs の中）</code></td><td>渡された item を、部品の中で使う</td></tr>
+  </tbody>
+</table>
+<div class="frame">
+  <div class="bar"><span>実行結果</span><a href="/" target="_blank">/ を開く ↗</a></div>
+  <iframe src="/" style="height: 760px" title="実行結果 /"></iframe>
+</div>
+<p>
+  <b>ページ全体の枠</b>はレイアウト、<b>一部分の部品</b>は <code>include</code> と使い分けます。
+</p>
+<table>
+  <thead><tr><th></th><th>レイアウト</th><th>include</th></tr></thead>
+  <tbody>
+    <tr><td>役割</td><td>ページ全体の枠</td><td>一部分の部品</td></tr>
+    <tr><td>使う数</td><td>1 ページにつき 1 つ</td><td>何度でも</td></tr>
+    <tr><td>書き方</td><td><code>&lt;%- body %&gt;</code></td><td><code>&lt;%- include('パス') %&gt;</code></td></tr>
+    <tr><td>例</td><td>ナビ・本文・フッターをまとめた枠</td><td>ヘッダー、フッター、メニューのカード（繰り返し）</td></tr>
+  </tbody>
+</table>
+<p class="note">ページによってレイアウトを変えたいときは、<code>res.render('login', { layout: 'simple' })</code> のように指定します。レイアウトを使わないときは <code>{ layout: false }</code> です。</p>
+    </section>
+
+    <section class="exercise">
+      <h2>✏️ 直してみよう</h2>
+<table>
+  <thead><tr><th>直すファイル</th><th>やること</th></tr></thead>
+  <tbody>
+    <tr><td><code>views/components/footer.ejs</code></td><td><b>問題1</b> フッターに「定休日：水曜日」を追加して、<b>どのページにも</b>表示されることを確かめる</td></tr>
+    <tr><td><code>views/layout.ejs</code></td><td><b>問題2</b> <code>&lt;title&gt;</code> の「<code>&lt;%= title %&gt; | &lt;%= siteName %&gt;</code>」の順番を入れ替えて、ブラウザのタブの表示が全ページで変わることを確かめる</td></tr>
+  </tbody>
+</table>
+<details>
+  <summary>答えを見る</summary>
+<p class="label">問題1: views/components/footer.ejs</p>
+<div class="code">
+  <div class="bar"><span>views/components/footer.ejs</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;footer</span> class="site-footer"<span class="t">&gt;</span>
+  <span class="t">&lt;p</span><span class="t">&gt;</span>定休日：水曜日<span class="t">&lt;/p</span><span class="t">&gt;</span>                       <span class="c">&lt;%# ← 追加 %&gt;</span>
+  <span class="t">&lt;p</span><span class="t">&gt;</span>&amp;copy; <span class="e">&lt;%= new Date().getFullYear() %&gt;</span> <span class="e">&lt;%= siteName %&gt;</span>. All Rights Reserved.<span class="t">&lt;/p</span><span class="t">&gt;</span>
+<span class="t">&lt;/footer</span><span class="t">&gt;</span></code></pre>
+</div>
+<p>問題2: タイトルは <code>layout.ejs</code> に 1 回書くだけなので、どのページを開いても、同じ形式になります。</p>
+</details>
+    </section>
+
+    <div class="pager">
+      <a href="control.html">← CONTROL</a>
+      <a class="next" href="checklist.html">CHECK LIST →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="in">
+      <div>
+        <h2>Café Blanc</h2>
+        <p class="kana">カフェ・ブラン</p>
+        <dl>
+          <dt>ADDRESS</dt>
+          <dd>〒150-0001<br>東京都渋谷区神宮前 0-0-0<br>ホワイトヒルズ 1F</dd>
+          <dt>TEL</dt>
+          <dd>03-1234-5678</dd>
+          <dt>OPEN</dt>
+          <dd>Open 08:00 - Close 20:00 (L.O. 19:30)</dd>
+          <dt>CLOSED</dt>
+          <dd>水曜日</dd>
+        </dl>
+      </div>
+      <div class="map">GOOGLE MAPS</div>
+    </div>
+    <p class="copy">&copy; 2026 Café Blanc. All Rights Reserved.</p>
+  </footer>
+</body>
+
+</html>

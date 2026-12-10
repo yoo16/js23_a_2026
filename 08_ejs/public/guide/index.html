@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>カフェのホームページを作ろう | Café Blanc で学ぶ EJS</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+
+<body>
+  <nav class="site-nav">
+    <div class="in">
+      <a class="logo" href="/">Café Blanc</a>
+      <ul>
+        <li><a class="link on" href="index.html">HOME</a></li>
+        <li><a class="link" href="basic.html">BASIC</a></li>
+        <li><a class="link" href="tags.html">TAGS</a></li>
+        <li><a class="link" href="control.html">CONTROL</a></li>
+        <li><a class="link" href="layout.html">LAYOUT</a></li>
+        <li><a class="link" href="checklist.html">CHECK LIST</a></li>
+        <li><a class="link" href="/" target="_blank">SITE ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="copy">
+      <small>HOW IT WORKS</small>
+      <h1>カフェのホームページを作ろう</h1>
+      <p>Café Blanc のホームページを題材に、テンプレートエンジン EJS で HTML にデータを埋め込んで表示する方法を、4 つのレッスンで学びます。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>この教材で完成させるもの</h2>
+<p>
+  カフェ「<b>Café Blanc</b>」のホームページを、<b>EJS</b>（Embedded JavaScript）で作ります。EJS は、HTML の中に JavaScript を埋め込める<b>テンプレートエンジン</b>です。
+  Express の <code>res.render()</code> でデータを渡すと、完成した HTML をブラウザに返してくれます。
+</p>
+<div class="frame">
+  <div class="bar"><span>実行結果</span><a href="/" target="_blank">/ を開く ↗</a></div>
+  <iframe src="/" style="height: 560px" title="実行結果 /"></iframe>
+</div>
+<table>
+  <thead><tr><th>ページ</th><th>URL</th><th>作るもの</th></tr></thead>
+  <tbody>
+    <tr><td>トップ</td><td><code>/</code></td><td>お知らせ（ニュース）、新作メニュー、お店の情報</td></tr>
+    <tr><td>メニュー一覧</td><td><code>/menu</code></td><td>Drink / Food / Dessert ごとのメニュー</td></tr>
+    <tr><td>メニュー詳細</td><td><code>/menu/2</code></td><td>価格、税込価格、評価</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <section>
+      <h2>4 つのレッスン</h2>
+<div class="grid">
+  <a class="card" href="basic.html">
+    <small>Lesson 08-1</small>
+    <b>お店のページを表示する</b>
+    <span>EJS の設定と、render() でテンプレートにデータを渡して、トップページを表示する流れを確認します。</span>
+  </a>
+  <a class="card" href="tags.html">
+    <small>Lesson 08-2</small>
+    <b>料金計算とお知らせ</b>
+    <span>&lt;% %&gt;、&lt;%= %&gt;、&lt;%- %&gt; の 3 つのタグを、税込価格の計算とお知らせの表示で使い分けます。</span>
+  </a>
+  <a class="card" href="control.html">
+    <small>Lesson 08-3</small>
+    <b>メニューを表示する</b>
+    <span>メニューの一覧と詳細を作りながら、条件分岐（if）と繰り返し（forEach / for）を使います。</span>
+  </a>
+  <a class="card" href="layout.html">
+    <small>Lesson 08-4</small>
+    <b>レイアウトで共通部分をまとめる</b>
+    <span>ナビやフッターなど、全ページで同じ部分を layout.ejs にまとめて、ページ本体だけを書けるようにします。</span>
+  </a>
+</div>
+<table>
+  <thead><tr><th>レッスン</th><th>作るもの</th><th>学ぶこと</th></tr></thead>
+  <tbody>
+    <tr><td>08-1</td><td>トップページ（お店の情報、新作メニュー）</td><td>render()、変数の表示、配列の繰り返し</td></tr>
+    <tr><td>08-2</td><td>税込価格、お知らせ</td><td>ASP タグ、エスケープあり・なし</td></tr>
+    <tr><td>08-3</td><td>メニューの一覧と詳細</td><td>forEach、if、for</td></tr>
+    <tr><td>08-4</td><td>全ページ共通のナビ・フッター</td><td>express-ejs-layouts、layout.ejs、include</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <section>
+      <h2>この教材の進め方</h2>
+<p>
+  プロジェクトには、<b>自分で読んで直すファイル</b>と、<b>この解説ページ</b>が入っています。
+  直すのは、サイトのファイル（<code>server.js</code> と <code>views/</code>）です。解説ページ（<code>public/guide/</code>）は、直す必要はありません。
+</p>
+<div class="grid">
+  <div class="edit">
+    <b>✏️ 読んで・直すファイル</b>
+<div class="code">
+  <div class="bar"><span>ファイル</span><span>txt</span></div>
+  <pre><code>08_ejs/
+├── server.js          ルーティング
+├── data/              お店・メニューのデータ
+│   ├── shop.js
+│   ├── categories.js
+│   ├── news.js
+│   └── items.js
+├── public/css/        サイトの CSS
+└── views/
+    ├── layout.ejs     レイアウト（共通の枠）
+    ├── index.ejs      トップページ
+    ├── menu/
+    │   ├── index.ejs  メニュー一覧
+    │   └── show.ejs   メニュー詳細
+    └── components/    共通の部品
+        ├── header.ejs
+        └── footer.ejs</code></pre>
+</div>
+  </div>
+  <div class="skip">
+    <b>📖 触らなくてよいファイル</b>
+<div class="code">
+  <div class="bar"><span>ファイル</span><span>txt</span></div>
+  <pre><code>08_ejs/
+└── public/
+    └── guide/         解説ページ（静的 HTML）
+        ├── index.html
+        ├── basic.html
+        ├── tags.html
+        ├── control.html
+        ├── layout.html
+        ├── guide.css
+        └── *.svg</code></pre>
+</div>
+  </div>
+</div>
+<p class="note">穴埋め課題（<code>templates/08_ejs</code>）で学ぶ場合は、<a href="checklist.html">チェックリスト</a>の順番に、TODO を直していきます。</p>
+<p class="note">解説ページは、サイトの実ファイルのコードを載せています。各レッスンの最後にある<b>「直してみよう」</b>で、サイトのファイルを書き換えて、動きを確かめましょう。</p>
+    </section>
+
+    <section>
+      <h2>起動のしかた</h2>
+<div class="code">
+  <div class="bar"><span>ターミナル</span><span>sh</span></div>
+  <pre><code>npm install
+npm run dev</code></pre>
+</div>
+<p>起動したら、サイトは <code>http://localhost:3000</code>、この解説は <code>http://localhost:3000/guide/</code> で開けます。</p>
+<p><code>npm run dev</code> は、<code>package.json</code> の <code>scripts</code> に書いたコマンドを実行します。</p>
+<div class="code">
+  <div class="bar"><span>package.json（一部）</span><span>json</span></div>
+  <pre><code><span class="k">"scripts"</span>: {
+  <span class="k">"dev"</span>: <span class="s">"node --watch server.js"</span>
+}</code></pre>
+</div>
+<p>
+  <code>node --watch</code> は、ファイルの変更を監視して、<b>保存すると自動で再起動</b>します。
+  <code>server.js</code> やデータ（<code>data/</code>）を直したときは、手動で止めて起動し直す必要はありません。
+  <code>.ejs</code> は、保存してブラウザを再読み込みすれば反映されます。
+</p>
+    </section>
+
+    <div class="pager">
+      <span></span>
+      <a class="next" href="basic.html">BASIC →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="in">
+      <div>
+        <h2>Café Blanc</h2>
+        <p class="kana">カフェ・ブラン</p>
+        <dl>
+          <dt>ADDRESS</dt>
+          <dd>〒150-0001<br>東京都渋谷区神宮前 0-0-0<br>ホワイトヒルズ 1F</dd>
+          <dt>TEL</dt>
+          <dd>03-1234-5678</dd>
+          <dt>OPEN</dt>
+          <dd>Open 08:00 - Close 20:00 (L.O. 19:30)</dd>
+          <dt>CLOSED</dt>
+          <dd>水曜日</dd>
+        </dl>
+      </div>
+      <div class="map">GOOGLE MAPS</div>
+    </div>
+    <p class="copy">&copy; 2026 Café Blanc. All Rights Reserved.</p>
+  </footer>
+</body>
+
+</html>

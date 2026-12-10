@@ -1,0 +1,28 @@
+<% if (item) { %>
+<h1><%= item.name %></h1>
+<p class="desc"><%= item.description %></p>
+
+<dl>
+  <dt>カテゴリ</dt>
+  <dd><%= category.name %></dd>
+  <dt>本体価格</dt>
+  <dd><%= item.price %>円</dd>
+  <dt>税込（店内）</dt>
+  <dd><%= detail.eatIn %>円</dd>
+  <dt>税込（持ち帰り）</dt>
+  <dd><%= detail.takeout %>円</dd>
+  <dt>ポイント</dt>
+  <dd><%= detail.point %>pt</dd>
+  <dt>評価</dt>
+  <dd class="stars">
+    <!-- TODO 22: 評価を星で表示する。for で 5 回繰り返し、i が item.rating 以下なら ★、それ以外は ☆ -->
+  </dd>
+</dl>
+
+<!-- TODO 23: soldOut が true のときだけ、p.soldout-note に「本日は売り切れです」と表示する -->
+<% } else { %>
+<h1>メニューが見つかりません</h1>
+<p class="desc">指定されたメニューは、ありません。</p>
+<% } %>
+
+<p><a class="back" href="/menu">← メニュー一覧へ</a></p>

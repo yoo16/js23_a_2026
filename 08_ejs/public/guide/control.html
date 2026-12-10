@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>メニューを表示する | Café Blanc で学ぶ EJS</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+
+<body>
+  <nav class="site-nav">
+    <div class="in">
+      <a class="logo" href="/">Café Blanc</a>
+      <ul>
+        <li><a class="link" href="index.html">HOME</a></li>
+        <li><a class="link" href="basic.html">BASIC</a></li>
+        <li><a class="link" href="tags.html">TAGS</a></li>
+        <li><a class="link on" href="control.html">CONTROL</a></li>
+        <li><a class="link" href="layout.html">LAYOUT</a></li>
+        <li><a class="link" href="checklist.html">CHECK LIST</a></li>
+        <li><a class="link" href="/" target="_blank">SITE ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="copy">
+      <small>LESSON 08-3</small>
+      <h1>メニューを表示する</h1>
+      <p>メニューの一覧と詳細を作りながら、条件分岐（if）と繰り返し（forEach / for）を使います。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>制御構文の書き方</h2>
+<p>
+  <code>if</code> や <code>forEach</code> は、<b>開始と終わりを <code>&lt;% %&gt;</code> で囲み、その間に HTML を書きます</b>。波かっこ <code>{ }</code> を閉じ忘れないようにしましょう。
+</p>
+<div class="code">
+  <div class="bar"><span>書き方の型</span><span>ejs</span></div>
+  <pre><code><span class="e">&lt;% if (条件) { %&gt;</span>
+  条件が true のときの HTML
+<span class="e">&lt;% } else if (条件) { %&gt;</span>
+  別の条件のときの HTML
+<span class="e">&lt;% } else { %&gt;</span>
+  どれでもないときの HTML
+<span class="e">&lt;% } %&gt;</span>
+
+<span class="e">&lt;% 配列.forEach((要素, インデックス) =&gt; { %&gt;</span>
+  繰り返す HTML（<span class="e">&lt;%= 要素 %&gt;</span>）
+<span class="e">&lt;% }) %&gt;</span>
+
+<span class="e">&lt;% for (let i = 0; i &lt; 回数; i++) { %&gt;</span>
+  繰り返す HTML（<span class="e">&lt;%= i %&gt;</span>）
+<span class="e">&lt;% } %&gt;</span></code></pre>
+</div>
+<p class="label">サイトで使うメニューのデータ</p>
+<div class="code">
+  <div class="bar"><span>data/items.js</span><span>js</span></div>
+  <pre><code><span class="c">// メニュー（商品）の一覧</span>
+<span class="k">export</span> <span class="k">const</span> items = [
+  {
+    id: 1, category: <span class="s">'drink'</span>, name: <span class="s">'ブレンドコーヒー'</span>, price: 480,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'深煎りのブレンド。すっきりとした後味です。'</span>,
+  },
+  {
+    id: 2, category: <span class="s">'drink'</span>, name: <span class="s">'カフェラテ'</span>, price: 520,
+    rating: 5, isNew: false, soldOut: false,
+    description: <span class="s">'ミルクの甘みと、エスプレッソのコクが調和します。'</span>,
+  },
+  {
+    id: 3, category: <span class="s">'drink'</span>, name: <span class="s">'ほうじ茶ラテ'</span>, price: 540,
+    rating: 4, isNew: true, soldOut: false,
+    description: <span class="s">'香ばしいほうじ茶を、ふんわりミルクで。'</span>,
+  },
+  {
+    id: 4, category: <span class="s">'dessert'</span>, name: <span class="s">'バスクチーズケーキ'</span>, price: 650,
+    rating: 5, isNew: false, soldOut: true,
+    description: <span class="s">'濃厚でなめらか。店内で毎朝焼いています。'</span>,
+  },
+  {
+    id: 5, category: <span class="s">'food'</span>, name: <span class="s">'ホットサンド'</span>, price: 780,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'ハムとチーズを、パリッと焼き上げました。'</span>,
+  },
+  {
+    id: 6, category: <span class="s">'drink'</span>, name: <span class="s">'アイスコーヒー'</span>, price: 480,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'水出しでじっくり抽出した、すっきりとした味わいです。'</span>,
+  },
+  {
+    id: 7, category: <span class="s">'drink'</span>, name: <span class="s">'カプチーノ'</span>, price: 520,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'きめ細かい泡と、深いコーヒーの香りを楽しめます。'</span>,
+  },
+  {
+    id: 8, category: <span class="s">'drink'</span>, name: <span class="s">'抹茶ラテ'</span>, price: 560,
+    rating: 4, isNew: true, soldOut: false,
+    description: <span class="s">'京都の抹茶を使った、まろやかな一杯です。'</span>,
+  },
+  {
+    id: 9, category: <span class="s">'drink'</span>, name: <span class="s">'アールグレイ'</span>, price: 480,
+    rating: 3, isNew: false, soldOut: false,
+    description: <span class="s">'ベルガモットの香りが広がる、すっきりとした紅茶です。'</span>,
+  },
+  {
+    id: 10, category: <span class="s">'food'</span>, name: <span class="s">'クロワッサン'</span>, price: 380,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'バターの香りがたっぷり。焼きたてをお出しします。'</span>,
+  },
+  {
+    id: 11, category: <span class="s">'dessert'</span>, name: <span class="s">'いちごのタルト'</span>, price: 680,
+    rating: 5, isNew: true, soldOut: false,
+    description: <span class="s">'さくさくの生地に、カスタードと旬のいちごをのせました。'</span>,
+  },
+  {
+    id: 12, category: <span class="s">'food'</span>, name: <span class="s">'ミートソースパスタ'</span>, price: 980,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'じっくり煮込んだミートソースを、もちもちの麺にからめました。'</span>,
+  },
+  {
+    id: 13, category: <span class="s">'food'</span>, name: <span class="s">'ほうれん草のキッシュ'</span>, price: 720,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'ほうれん草とベーコンを、さくさくの生地で包みました。'</span>,
+  },
+  {
+    id: 14, category: <span class="s">'dessert'</span>, name: <span class="s">'濃厚プリン'</span>, price: 460,
+    rating: 5, isNew: false, soldOut: false,
+    description: <span class="s">'卵の風味がしっかり。ほろ苦いカラメルを添えました。'</span>,
+  },
+  {
+    id: 15, category: <span class="s">'dessert'</span>, name: <span class="s">'ガトーショコラ'</span>, price: 620,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'しっとり濃厚なチョコレートケーキ。生クリームと一緒に。'</span>,
+  },
+  {
+    id: 16, category: <span class="s">'dessert'</span>, name: <span class="s">'ベイクドチーズケーキ'</span>, price: 600,
+    rating: 4, isNew: false, soldOut: false,
+    description: <span class="s">'しっかり焼き上げた、コクのあるチーズケーキです。'</span>,
+  },
+  {
+    id: 17, category: <span class="s">'dessert'</span>, name: <span class="s">'抹茶のテリーヌ'</span>, price: 640,
+    rating: 4, isNew: true, soldOut: false,
+    description: <span class="s">'京都の抹茶を使った、しっとりなめらかなテリーヌです。'</span>,
+  },
+];</code></pre>
+</div>
+<p class="label">カテゴリ（Drink / Food / Dessert）のデータ</p>
+<div class="code">
+  <div class="bar"><span>data/categories.js</span><span>js</span></div>
+  <pre><code><span class="c">// メニューのカテゴリ（表示する順番）</span>
+<span class="k">export</span> <span class="k">const</span> categories = [
+  { id: <span class="s">'drink'</span>, name: <span class="s">'Drink'</span> },
+  { id: <span class="s">'food'</span>, name: <span class="s">'Food'</span> },
+  { id: <span class="s">'dessert'</span>, name: <span class="s">'Dessert'</span> },
+];</code></pre>
+</div>
+    </section>
+
+    <section>
+      <h2>forEach() で配列を繰り返す</h2>
+<p>
+  配列の要素を 1 つずつ取り出して、HTML を繰り返し出力します。メニューが何品あっても、同じ書き方で一覧にできます。
+  第 2 引数に<b>インデックス</b>（0 から始まる番号）を受け取れます。
+</p>
+<div class="code">
+  <div class="bar"><span>server.js</span><span>js</span></div>
+  <pre><code><span class="c">// メニュー一覧</span>
+app.get(<span class="s">'/menu'</span>, (req, res) =&gt; {
+  <span class="c">// レンダリング：タイトル、カテゴリ、メニューをテンプレートに渡す</span>
+  res.render(<span class="s">'menu/index'</span>, { title: <span class="s">'メニュー'</span>, categories, items });
+});</code></pre>
+</div>
+<div class="code">
+  <div class="bar"><span>views/menu/index.ejs</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;h1</span><span class="t">&gt;</span>メニュー<span class="t">&lt;/h1</span><span class="t">&gt;</span>
+
+<span class="e">&lt;% categories.forEach((category) =&gt; { %&gt;</span>
+<span class="t">&lt;section</span> class="menu-group"<span class="t">&gt;</span>
+  <span class="t">&lt;h2</span><span class="t">&gt;</span><span class="e">&lt;%= category.name %&gt;</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+  <span class="t">&lt;ul</span> class="menu"<span class="t">&gt;</span>
+    <span class="e">&lt;% items.filter((item) =&gt; item.category === category.id).forEach((item, index) =&gt; { %&gt;</span>
+    <span class="t">&lt;li</span><span class="t">&gt;</span>
+      <span class="t">&lt;a</span> href="/menu/<span class="e">&lt;%= item.id %&gt;</span>"<span class="t">&gt;</span>
+        <span class="t">&lt;span</span> class="name"<span class="t">&gt;</span><span class="e">&lt;%= item.name %&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="e">&lt;% if (item.isNew) { %&gt;</span>
+        <span class="t">&lt;span</span> class="badge new"<span class="t">&gt;</span>NEW<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="e">&lt;% } %&gt;</span>
+        <span class="e">&lt;% if (item.soldOut) { %&gt;</span>
+        <span class="t">&lt;span</span> class="badge soldout"<span class="t">&gt;</span>売り切れ<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="e">&lt;% } %&gt;</span>
+        <span class="t">&lt;span</span> class="price"<span class="t">&gt;</span><span class="e">&lt;%= item.price %&gt;</span>円<span class="t">&lt;/span</span><span class="t">&gt;</span>
+      <span class="t">&lt;/a</span><span class="t">&gt;</span>
+    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+    <span class="e">&lt;% }) %&gt;</span>
+  <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+<span class="t">&lt;/section</span><span class="t">&gt;</span>
+<span class="e">&lt;% }) %&gt;</span></code></pre>
+</div>
+<div class="frame">
+  <div class="bar"><span>実行結果</span><a href="/menu" target="_blank">/menu を開く ↗</a></div>
+  <iframe src="/menu" style="height: 1200px" title="実行結果 /menu"></iframe>
+</div>
+<p class="note">カテゴリごとの表示は、<b>繰り返しの中で、もう 1 つ繰り返す</b>（入れ子）形です。外側の <code>categories.forEach</code> で Drink / Food / Dessert を 1 つずつ取り出し、内側では <code>items.filter(...)</code> でそのカテゴリのメニューだけに絞り込んで <code>forEach</code> しています。</p>
+<p class="note">リンクの <code>href="/menu/&lt;%= item.id %&gt;"</code> のように、属性の中にも <code>&lt;%= %&gt;</code> で値を埋め込めます。</p>
+<p>
+  トップページの「新作メニュー」も、同じ <code>forEach</code> で作っています。表示する前に、<code>server.js</code> で <code>filter()</code> を使い、
+  <code>isNew</code> が <code>true</code> のメニューだけに絞り込んでいます。
+</p>
+<div class="code">
+  <div class="bar"><span>server.js</span><span>js</span></div>
+  <pre><code><span class="c">// トップページ</span>
+app.get(<span class="s">'/'</span>, (req, res) =&gt; {
+  <span class="c">// 新作（isNew が true）のメニューだけを取り出す</span>
+  <span class="k">const</span> newItems = items.filter((item) =&gt; item.isNew);
+  <span class="c">// レンダリング：タイトル、ショップ情報、ニュース、新作メニューをテンプレートに渡す</span>
+  res.render(<span class="s">'index'</span>, { title: <span class="s">'トップ'</span>, shop, news, newItems });
+});</code></pre>
+</div>
+<div class="code">
+  <div class="bar"><span>views/index.ejs（新作メニューの部分）</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;section</span> class="new-items"<span class="t">&gt;</span>
+  <span class="t">&lt;h2</span><span class="t">&gt;</span>新作メニュー<span class="t">&lt;/h2</span><span class="t">&gt;</span>
+  <span class="t">&lt;div</span> class="cards"<span class="t">&gt;</span>
+    <span class="e">&lt;% newItems.forEach((item) =&gt; { %&gt;</span>
+    <span class="e">&lt;%- include('components/card', { item }) %&gt;</span>
+    <span class="e">&lt;% }) %&gt;</span>
+  <span class="t">&lt;/div</span><span class="t">&gt;</span>
+  <span class="t">&lt;p</span><span class="t">&gt;</span><span class="t">&lt;a</span> class="more" href="/menu"<span class="t">&gt;</span>メニューをすべて見る →<span class="t">&lt;/a</span><span class="t">&gt;</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+<span class="t">&lt;/section</span><span class="t">&gt;</span></code></pre>
+</div>
+<p>1 枚ぶんのカードは、部品（<code>components/card.ejs</code>）にして、繰り返しの中で <code>include</code> しています（08-4 で詳しく説明します）。</p>
+    </section>
+
+    <section>
+      <h2>if で表示を切り替える</h2>
+<p>
+  メニュー一覧では、<code>isNew</code> が <code>true</code> なら「NEW」、<code>soldOut</code> が <code>true</code> なら「売り切れ」を表示しています（上の <code>views/menu/index.ejs</code>）。
+  メニュー詳細では、URL の <code>:id</code> で選んだメニューが見つかったときと、見つからなかったときで、表示を切り替えます。
+  <code>:id</code> の値は <code>req.params.id</code> で受け取ります。
+</p>
+<div class="code">
+  <div class="bar"><span>server.js</span><span>js</span></div>
+  <pre><code><span class="c">// メニュー詳細（例: /menu/2）</span>
+app.get(<span class="s">'/menu/:id'</span>, (req, res) =&gt; {
+  <span class="c">// メニューの検索</span>
+  <span class="k">const</span> item = items.find((i) =&gt; i.id == req.params.id);
+  <span class="k">const</span> title = item ? item.name : <span class="s">'メニューが見つかりません'</span>;
+  <span class="c">// メニューが見つからなければ 404 を返す</span>
+  <span class="k">if</span> (!item) res.status(404);
+  <span class="c">// カテゴリを取得する（存在しない場合は undefined になる）</span>
+  <span class="k">const</span> category = item &amp;&amp; categories.find((c) =&gt; c.id === item.category);
+  <span class="c">// 表示用の値を計算して、1 つのオブジェクトにまとめる</span>
+  <span class="c">// eatIn: 税込（店内 10%）、takeout: 税込（持ち帰り 8%）、point: ポイント（1%）。小数点以下は切り捨て</span>
+  <span class="k">const</span> detail = item &amp;&amp; {
+    eatIn: Math.floor(item.price * 1.1),
+    takeout: Math.floor(item.price * 1.08),
+    point: Math.floor(item.price * 0.01),
+  };
+  <span class="c">// レンダリング：タイトル、メニュー、カテゴリ、計算した値（detail）をテンプレートに渡す</span>
+  res.render(<span class="s">'menu/show'</span>, { title, item, category, detail });
+});</code></pre>
+</div>
+<div class="code">
+  <div class="bar"><span>views/menu/show.ejs</span><span>ejs</span></div>
+  <pre><code><span class="e">&lt;% if (item) { %&gt;</span>
+<span class="t">&lt;h1</span><span class="t">&gt;</span><span class="e">&lt;%= item.name %&gt;</span><span class="t">&lt;/h1</span><span class="t">&gt;</span>
+<span class="t">&lt;p</span> class="desc"<span class="t">&gt;</span><span class="e">&lt;%= item.description %&gt;</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+
+<span class="t">&lt;dl</span><span class="t">&gt;</span>
+  <span class="t">&lt;dt</span><span class="t">&gt;</span>カテゴリ<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+  <span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= category.name %&gt;</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+  <span class="t">&lt;dt</span><span class="t">&gt;</span>本体価格<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+  <span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= item.price %&gt;</span>円<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+  <span class="t">&lt;dt</span><span class="t">&gt;</span>税込（店内）<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+  <span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= detail.eatIn %&gt;</span>円<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+  <span class="t">&lt;dt</span><span class="t">&gt;</span>税込（持ち帰り）<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+  <span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= detail.takeout %&gt;</span>円<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+  <span class="t">&lt;dt</span><span class="t">&gt;</span>ポイント<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+  <span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= detail.point %&gt;</span>pt<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+  <span class="t">&lt;dt</span><span class="t">&gt;</span>評価<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+  <span class="t">&lt;dd</span> class="stars"<span class="t">&gt;</span>
+    <span class="e">&lt;% for (let i = 1; i &lt;= 5; i++) { %&gt;</span><span class="e">&lt;%= i &lt;= item.rating ? '★' : '☆' %&gt;</span><span class="e">&lt;% } %&gt;</span>
+  <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+<span class="t">&lt;/dl</span><span class="t">&gt;</span>
+
+<span class="e">&lt;% if (item.soldOut) { %&gt;</span>
+<span class="t">&lt;p</span> class="soldout-note"<span class="t">&gt;</span>本日は売り切れです<span class="t">&lt;/p</span><span class="t">&gt;</span>
+<span class="e">&lt;% } %&gt;</span>
+<span class="e">&lt;% } else { %&gt;</span>
+<span class="t">&lt;h1</span><span class="t">&gt;</span>メニューが見つかりません<span class="t">&lt;/h1</span><span class="t">&gt;</span>
+<span class="t">&lt;p</span> class="desc"<span class="t">&gt;</span>指定されたメニューは、ありません。<span class="t">&lt;/p</span><span class="t">&gt;</span>
+<span class="e">&lt;% } %&gt;</span>
+
+<span class="t">&lt;p</span><span class="t">&gt;</span><span class="t">&lt;a</span> class="back" href="/menu"<span class="t">&gt;</span>← メニュー一覧へ<span class="t">&lt;/a</span><span class="t">&gt;</span><span class="t">&lt;/p</span><span class="t">&gt;</span></code></pre>
+</div>
+<div class="frame">
+  <div class="bar"><span>実行結果</span><a href="/menu/4" target="_blank">/menu/4 を開く ↗</a></div>
+  <iframe src="/menu/4" style="height: 640px" title="実行結果 /menu/4"></iframe>
+</div>
+<p class="label">
+  試してみる:
+  <a href="/menu/2" target="_blank">/menu/2（カフェラテ）</a> /
+  <a href="/menu/4" target="_blank">/menu/4（売り切れ）</a> /
+  <a href="/menu/99" target="_blank">/menu/99（存在しない）</a>
+</p>
+<p class="note"><code>if (item)</code> は、<code>item</code> が <code>undefined</code> のとき偽になります。<code>find()</code> は見つからないと <code>undefined</code> を返すので、そのまま条件に使えます。</p>
+    </section>
+
+    <section>
+      <h2>for で回数を決めて繰り返す</h2>
+<p>
+  配列ではなく、<b>回数</b>で繰り返したいときは <code>for</code> を使います。
+  メニュー詳細の「評価」は、5 回繰り返して、評価（<code>rating</code>）以下のときは ★、それ以外は ☆ を表示しています。
+</p>
+<div class="code">
+  <div class="bar"><span>views/menu/show.ejs（一部）</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;dd</span> class="stars"<span class="t">&gt;</span>
+  <span class="e">&lt;% for (let i = 1; i &lt;= 5; i++) { %&gt;</span><span class="e">&lt;%= i &lt;= item.rating ? '★' : '☆' %&gt;</span><span class="e">&lt;% } %&gt;</span>
+<span class="t">&lt;/dd</span><span class="t">&gt;</span></code></pre>
+</div>
+    </section>
+
+    <section>
+      <h2>構文のまとめ</h2>
+<table>
+  <thead><tr><th>構文</th><th>使いどころ</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;% if (条件) { %&gt; ... &lt;% } %&gt;</code></td><td>条件によって表示を切り替える</td></tr>
+    <tr><td><code>&lt;% 配列.forEach((要素, 番号) =&gt; { %&gt; ... &lt;% }) %&gt;</code></td><td>配列の要素を 1 つずつ表示する</td></tr>
+    <tr><td><code>&lt;% for (let i = 0; i &lt; 回数; i++) { %&gt; ... &lt;% } %&gt;</code></td><td>回数を決めて繰り返す</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <section class="exercise">
+      <h2>✏️ 直してみよう</h2>
+<table>
+  <thead><tr><th>直すファイル</th><th>やること</th></tr></thead>
+  <tbody>
+    <tr><td><code>data/items.js</code></td><td><b>問題1</b> <code>items</code> に 18 品目のメニュー（アフォガートなど）を、<code>category: 'dessert'</code>・<code>isNew: true</code> で追加する。メニュー一覧（Dessert の欄）・詳細に加えて、<b>トップページの新作</b>にも、テンプレートを直さずに表示されることを確かめる</td></tr>
+    <tr><td><code>views/menu/index.ejs</code></td><td><b>問題2</b> 評価（<code>rating</code>）が <b>5</b> のメニューに、「人気」のラベルを表示する（<code>if</code> を使う）</td></tr>
+  </tbody>
+</table>
+<details>
+  <summary>答えを見る</summary>
+<p class="label">問題1: data/items.js</p>
+<div class="code">
+  <div class="bar"><span>data/items.js</span><span>js</span></div>
+  <pre><code><span class="k">export</span> <span class="k">const</span> items = [
+  ...
+  {                                          <span class="c">// ← 追加</span>
+    id: 18, category: <span class="s">'dessert'</span>, name: <span class="s">'アフォガート'</span>, price: 620,
+    rating: 5, isNew: true, soldOut: false,
+    description: <span class="s">'バニラアイスに、熱いエスプレッソを。'</span>,
+  },
+];</code></pre>
+</div>
+<p class="label">問題2: views/menu/index.ejs の NEW の下に追加</p>
+<div class="code">
+  <div class="bar"><span>views/menu/index.ejs</span><span>ejs</span></div>
+  <pre><code><span class="e">&lt;% if (item.rating === 5) { %&gt;</span>
+<span class="t">&lt;span</span> class="badge new"<span class="t">&gt;</span>人気<span class="t">&lt;/span</span><span class="t">&gt;</span>
+<span class="e">&lt;% } %&gt;</span></code></pre>
+</div>
+</details>
+    </section>
+
+    <div class="pager">
+      <a href="tags.html">← TAGS</a>
+      <a class="next" href="layout.html">LAYOUT →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="in">
+      <div>
+        <h2>Café Blanc</h2>
+        <p class="kana">カフェ・ブラン</p>
+        <dl>
+          <dt>ADDRESS</dt>
+          <dd>〒150-0001<br>東京都渋谷区神宮前 0-0-0<br>ホワイトヒルズ 1F</dd>
+          <dt>TEL</dt>
+          <dd>03-1234-5678</dd>
+          <dt>OPEN</dt>
+          <dd>Open 08:00 - Close 20:00 (L.O. 19:30)</dd>
+          <dt>CLOSED</dt>
+          <dd>水曜日</dd>
+        </dl>
+      </div>
+      <div class="map">GOOGLE MAPS</div>
+    </div>
+    <p class="copy">&copy; 2026 Café Blanc. All Rights Reserved.</p>
+  </footer>
+</body>
+
+</html>

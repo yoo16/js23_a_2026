@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 52 1090 100" role="img" aria-labelledby="t d">
+  <title id="t">render() の処理の流れ</title>
+  <desc id="d">ブラウザのリクエストを server.js が受け取り、データを渡して index.ejs を表示し、完成した HTML をブラウザに返す流れ</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#78716c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; fill: #292524; text-anchor: middle; }
+    .box { fill: #f5f5f4; stroke: #d6d3d1; stroke-width: 1.5; }
+    .main { fill: #292524; stroke: #292524; stroke-width: 1.5; }
+    .title { font-size: 18px; font-weight: 700; }
+    .sub { font-size: 14px; fill: #78716c; }
+    .inv { fill: #ffffff; }
+    .step { font-size: 14px; font-weight: 700; }
+    .data { font-size: 14px; fill: #a16207; font-weight: 700; }
+    .line { stroke: #78716c; stroke-width: 1.6; fill: none; }
+  </style>
+
+  <rect class="box"  x="20" y="64" width="120" height="76" rx="12"/>
+  <rect class="box"  x="330" y="64" width="120" height="76" rx="12"/>
+  <rect class="main" x="640" y="64" width="120" height="76" rx="12"/>
+  <rect class="box"  x="950" y="64" width="120" height="76" rx="12"/>
+
+  <text class="title" x="80" y="98">ブラウザ</text>
+  <text class="sub"   x="80" y="120">リクエスト</text>
+  <text class="title" x="390" y="98">server.js</text>
+  <text class="sub"   x="390" y="120">ルーティング</text>
+  <text class="title inv" x="700" y="98">index.ejs</text>
+  <text class="sub inv"   x="700" y="120">テンプレート</text>
+  <text class="title" x="1010" y="98">ブラウザ</text>
+  <text class="sub"   x="1010" y="120">表示</text>
+
+  <line class="line" x1="146" y1="102" x2="324" y2="102" marker-end="url(#arrow)"/>
+  <line class="line" x1="456" y1="102" x2="634" y2="102" marker-end="url(#arrow)"/>
+  <line class="line" x1="766" y1="102" x2="944" y2="102" marker-end="url(#arrow)"/>
+
+  <text class="step" x="235" y="88">1. GET /</text>
+  <text class="step" x="545" y="88">2. render()</text>
+  <text class="data" x="545" y="128">shop, news, newItems</text>
+  <text class="step" x="855" y="88">3. HTML 生成</text>
+</svg>

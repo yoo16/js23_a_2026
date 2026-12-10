@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>お店のページを表示する | Café Blanc で学ぶ EJS</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+
+<body>
+  <nav class="site-nav">
+    <div class="in">
+      <a class="logo" href="/">Café Blanc</a>
+      <ul>
+        <li><a class="link" href="index.html">HOME</a></li>
+        <li><a class="link on" href="basic.html">BASIC</a></li>
+        <li><a class="link" href="tags.html">TAGS</a></li>
+        <li><a class="link" href="control.html">CONTROL</a></li>
+        <li><a class="link" href="layout.html">LAYOUT</a></li>
+        <li><a class="link" href="checklist.html">CHECK LIST</a></li>
+        <li><a class="link" href="/" target="_blank">SITE ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="copy">
+      <small>LESSON 08-1</small>
+      <h1>お店のページを表示する</h1>
+      <p>EJS の設定と、render() でテンプレートにデータを渡して、トップページを表示する流れを確認します。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>テンプレートエンジンとは</h2>
+<p>
+  HTML の<b>雛形（テンプレート）</b>に、プログラムで用意したデータを<b>埋め込んで</b>、完成した HTML を作る仕組みです。
+  お店の名前や営業時間が変わっても、データを直すだけで、ページの表示が変わります。
+  表示（View）の部分をプログラムから分離できるので、管理もしやすくなります。
+</p>
+<figure>
+  <img src="render_flow.svg" alt="処理の流れ: ブラウザ、server.js、index.ejs、ブラウザの順に、リクエストから HTML 生成まで" width="900">
+</figure>
+<h3>SSR（サーバーサイドレンダリング）</h3>
+<p>
+  上の図のように、<b>サーバー側で HTML を完成させてから、ブラウザに返す</b>方式を、
+  <b>SSR（Server Side Rendering：サーバーサイドレンダリング）</b>と呼びます。
+  ブラウザは、できあがった HTML を受け取って表示するだけです。EJS は、この SSR を行うためのテンプレートエンジンです。
+</p>
+<p>
+  反対に、ブラウザ側の JavaScript で HTML を組み立てる方式を、<b>CSR（Client Side Rendering：クライアントサイドレンダリング）</b>と呼びます。
+  React や Vue などで作る SPA が、その代表です。
+</p>
+<table>
+  <thead><tr><th></th><th>SSR（この教材）</th><th>CSR</th></tr></thead>
+  <tbody>
+    <tr><td>HTML を作る場所</td><td>サーバー（Express + EJS）</td><td>ブラウザ（JavaScript）</td></tr>
+    <tr><td>ブラウザに届くもの</td><td>完成した HTML</td><td>空に近い HTML と JavaScript</td></tr>
+    <tr><td>表示の速さ</td><td>最初の表示が速い</td><td>最初の表示に時間がかかる</td></tr>
+    <tr><td>検索エンジン（SEO）</td><td>内容がそのまま読み取られる</td><td>対策が必要</td></tr>
+    <tr><td>向いているもの</td><td>お店のサイト、ブログなど、閲覧が中心のサイト</td><td>操作が多いアプリ（管理画面、チャットなど）</td></tr>
+  </tbody>
+</table>
+<p class="note">SSR で返された HTML は、ブラウザの「ページのソースを表示」で、データが埋め込まれた状態で確認できます。この教材のカフェのサイトも、すべて SSR で作っています。</p>
+    </section>
+
+    <section>
+      <h2>EJS を使えるようにする</h2>
+<p>パッケージをインストールし、Express に「テンプレートエンジンは EJS」と教えます。</p>
+<div class="code">
+  <div class="bar"><span>ターミナル</span><span>sh</span></div>
+  <pre><code>npm i ejs</code></pre>
+</div>
+<div class="code">
+  <div class="bar"><span>server.js</span><span>js</span></div>
+  <pre><code><span class="c">// テンプレートエンジンを EJS にする（テンプレートは views/ に置く）</span>
+app.set(<span class="s">'view engine'</span>, <span class="s">'ejs'</span>);</code></pre>
+</div>
+<table>
+  <thead><tr><th>書き方</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code>app.set('view engine', 'ejs')</code></td><td>テンプレートエンジンに EJS を指定する</td></tr>
+    <tr><td><code>views/</code></td><td>テンプレートファイルの置き場所（初期値）</td></tr>
+    <tr><td><code>*.ejs</code></td><td>EJS テンプレートの拡張子</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <section>
+      <h2>render() でデータを渡して表示する</h2>
+<p>
+  <code>res.render(テンプレート名, データ)</code> で、テンプレートをレンダリングします。
+  第 2 引数のオブジェクトの<b>キー名が、テンプレートの変数名</b>になります。
+  ここでは、お店の情報（<code>shop</code>）、お知らせ（<code>news</code>）、新作メニュー（<code>newItems</code>）を渡して、トップページに表示します。
+  メニューのデータ（<code>data/items.js</code>）も、<code>shop</code> と同じように、別のファイルに用意して読み込んでいます。
+</p>
+<p class="label">1. データを別のファイルに用意する</p>
+<div class="code">
+  <div class="bar"><span>data/shop.js</span><span>js</span></div>
+  <pre><code><span class="c">// お店の情報</span>
+<span class="k">export</span> <span class="k">const</span> shop = {
+  name: <span class="s">'Café Blanc'</span>,
+  catchcopy: <span class="s">'日常に、純白の余白を。'</span>,
+  address: <span class="s">'東京都渋谷区神宮前 0-0-0'</span>,
+  open: <span class="s">'8:00'</span>,
+  close: <span class="s">'20:00'</span>,
+  closed: <span class="s">'水曜日'</span>,
+  features: [<span class="s">'Wi-Fi'</span>, <span class="s">'電源'</span>, <span class="s">'テラス席'</span>, <span class="s">'ペット可'</span>],
+};</code></pre>
+</div>
+<p class="label">2. server.js で読み込む</p>
+<div class="code">
+  <div class="bar"><span>server.js</span><span>js</span></div>
+  <pre><code><span class="k">import</span> { shop } <span class="k">from</span> <span class="s">'./data/shop.js'</span>;
+<span class="k">import</span> { items } <span class="k">from</span> <span class="s">'./data/items.js'</span>;</code></pre>
+</div>
+<p class="label">3. ルーティングでテンプレートにデータを渡す</p>
+<div class="code">
+  <div class="bar"><span>server.js</span><span>js</span></div>
+  <pre><code><span class="c">// トップページ</span>
+app.get(<span class="s">'/'</span>, (req, res) =&gt; {
+  <span class="c">// 新作（isNew が true）のメニューだけを取り出す</span>
+  <span class="k">const</span> newItems = items.filter((item) =&gt; item.isNew);
+  <span class="c">// レンダリング：タイトル、ショップ情報、ニュース、新作メニューをテンプレートに渡す</span>
+  res.render(<span class="s">'index'</span>, { title: <span class="s">'トップ'</span>, shop, news, newItems });
+});</code></pre>
+</div>
+<p class="label">4. テンプレートで <code>&lt;%= %&gt;</code> を使って表示する</p>
+<div class="code">
+  <div class="bar"><span>views/index.ejs</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;section</span> class="hero"<span class="t">&gt;</span>
+  <span class="t">&lt;h1</span><span class="t">&gt;</span><span class="e">&lt;%= shop.name %&gt;</span><span class="t">&lt;/h1</span><span class="t">&gt;</span>
+  <span class="t">&lt;p</span><span class="t">&gt;</span><span class="e">&lt;%= shop.catchcopy %&gt;</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+<span class="t">&lt;/section</span><span class="t">&gt;</span>
+
+<span class="t">&lt;section</span> class="news"<span class="t">&gt;</span>
+  <span class="t">&lt;h2</span><span class="t">&gt;</span>お知らせ<span class="t">&lt;/h2</span><span class="t">&gt;</span>
+  <span class="t">&lt;ul</span><span class="t">&gt;</span>
+    <span class="e">&lt;% news.forEach((n) =&gt; { %&gt;</span>
+    <span class="t">&lt;li</span><span class="t">&gt;</span>
+      <span class="t">&lt;time</span><span class="t">&gt;</span><span class="e">&lt;%= n.date %&gt;</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+      <span class="t">&lt;span</span><span class="t">&gt;</span><span class="e">&lt;%- n.body %&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+    <span class="e">&lt;% }) %&gt;</span>
+  <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+<span class="t">&lt;/section</span><span class="t">&gt;</span>
+
+<span class="t">&lt;section</span> class="new-items"<span class="t">&gt;</span>
+  <span class="t">&lt;h2</span><span class="t">&gt;</span>新作メニュー<span class="t">&lt;/h2</span><span class="t">&gt;</span>
+  <span class="t">&lt;div</span> class="cards"<span class="t">&gt;</span>
+    <span class="e">&lt;% newItems.forEach((item) =&gt; { %&gt;</span>
+    <span class="e">&lt;%- include('components/card', { item }) %&gt;</span>
+    <span class="e">&lt;% }) %&gt;</span>
+  <span class="t">&lt;/div</span><span class="t">&gt;</span>
+  <span class="t">&lt;p</span><span class="t">&gt;</span><span class="t">&lt;a</span> class="more" href="/menu"<span class="t">&gt;</span>メニューをすべて見る →<span class="t">&lt;/a</span><span class="t">&gt;</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+<span class="t">&lt;/section</span><span class="t">&gt;</span>
+
+<span class="e">&lt;%- include('components/shop-info', { shop }) %&gt;</span></code></pre>
+</div>
+<div class="code">
+  <div class="bar"><span>views/components/shop-info.ejs（店舗情報の部品）</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;section</span> class="info"<span class="t">&gt;</span>
+  <span class="t">&lt;h2</span><span class="t">&gt;</span>店舗情報<span class="t">&lt;/h2</span><span class="t">&gt;</span>
+  <span class="t">&lt;dl</span><span class="t">&gt;</span>
+    <span class="t">&lt;dt</span><span class="t">&gt;</span>住所<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+    <span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= shop.address %&gt;</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+    <span class="t">&lt;dt</span><span class="t">&gt;</span>営業時間<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+    <span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= shop.open %&gt;</span> 〜 <span class="e">&lt;%= shop.close %&gt;</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+    <span class="t">&lt;dt</span><span class="t">&gt;</span>定休日<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+    <span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= shop.closed %&gt;</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+    <span class="t">&lt;dt</span><span class="t">&gt;</span>設備<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+    <span class="t">&lt;dd</span><span class="t">&gt;</span>
+      <span class="e">&lt;% shop.features.forEach((feature) =&gt; { %&gt;</span>
+      <span class="t">&lt;span</span> class="chip"<span class="t">&gt;</span><span class="e">&lt;%= feature %&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+      <span class="e">&lt;% }) %&gt;</span>
+    <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+  <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+<span class="t">&lt;/section</span><span class="t">&gt;</span></code></pre>
+</div>
+<p class="note">新作メニューのカード（<code>card.ejs</code>）と店舗情報（<code>shop-info.ejs</code>）は、部品にして <code>include</code> で読み込んでいます。部品の作り方は、08-4 で説明します。</p>
+<p class="label">5. 実行結果</p>
+<div class="frame">
+  <div class="bar"><span>実行結果</span><a href="/" target="_blank">/ を開く ↗</a></div>
+  <iframe src="/" style="height: 760px" title="実行結果 /"></iframe>
+</div>
+<table>
+  <thead><tr><th>書き方</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code>export const shop = { ... }</code></td><td>データを、ほかのファイルから読み込めるようにする（data/shop.js）</td></tr>
+    <tr><td><code>import { shop } from './data/shop.js'</code></td><td>ほかのファイルのデータを読み込む（server.js）</td></tr>
+    <tr><td><code>items.filter((item) =&gt; item.isNew)</code></td><td>isNew が true のメニューだけを取り出す（新作）</td></tr>
+    <tr><td><code>res.render('index', { title, shop, news, newItems })</code></td><td>views/index.ejs に、4 つのデータを渡して表示する</td></tr>
+    <tr><td><code>&lt;%= shop.name %&gt;</code></td><td>オブジェクトのプロパティを表示する</td></tr>
+    <tr><td><code>shop.features.forEach(...)</code></td><td>配列を 1 つずつ取り出して繰り返す（08-3 で詳しく）</td></tr>
+    <tr><td><code>newItems.forEach(...)</code></td><td>新作メニューを、1 つずつカードにして表示する</td></tr>
+  </tbody>
+</table>
+<p class="note">テンプレート名の <code>.ejs</code> は省略できます。<code>res.render('index')</code> は <code>views/index.ejs</code> を表示します。フォルダ内のファイルは <code>'menu/index'</code> のように書きます。</p>
+<p class="warn"><b>注意:</b> テンプレートで使う変数を <code>render()</code> で渡し忘れたり、キー名を間違えたりすると、<code>shop is not defined</code> のようなエラーになります。</p>
+    </section>
+
+    <section class="exercise">
+      <h2>✏️ 直してみよう</h2>
+<table>
+  <thead><tr><th>直すファイル</th><th>やること</th></tr></thead>
+  <tbody>
+    <tr><td><code>data/shop.js</code><br><code>views/index.ejs</code></td><td><b>問題1</b> お店に<b>電話番号</b>（<code>tel: '03-1234-5678'</code>）を追加して、トップページに「電話」を表示する</td></tr>
+    <tr><td><code>data/shop.js</code></td><td><b>問題2</b> <code>features</code> に <code>'駐輪場'</code> を足す。<code>index.ejs</code> を直さなくても表示が増えるのはなぜか考える</td></tr>
+  </tbody>
+</table>
+<details>
+  <summary>答えを見る</summary>
+<p class="label">問題1: data/shop.js の shop に追加</p>
+<div class="code">
+  <div class="bar"><span>data/shop.js</span><span>js</span></div>
+  <pre><code><span class="k">export</span> <span class="k">const</span> shop = {
+  name: <span class="s">'Café Blanc'</span>,
+  tel: <span class="s">'03-1234-5678'</span>,   <span class="c">// ← 追加</span>
+  ...
+};</code></pre>
+</div>
+<p class="label">問題1: views/index.ejs の &lt;dl&gt; の中に追加</p>
+<div class="code">
+  <div class="bar"><span>views/index.ejs</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;dt</span><span class="t">&gt;</span>電話<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+<span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= shop.tel %&gt;</span><span class="t">&lt;/dd</span><span class="t">&gt;</span></code></pre>
+</div>
+<p>問題2: <code>forEach</code> が配列の要素の数だけ繰り返すので、要素が増えればその分だけ表示されます。</p>
+</details>
+    </section>
+
+    <div class="pager">
+      <a href="index.html">← HOME</a>
+      <a class="next" href="tags.html">TAGS →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="in">
+      <div>
+        <h2>Café Blanc</h2>
+        <p class="kana">カフェ・ブラン</p>
+        <dl>
+          <dt>ADDRESS</dt>
+          <dd>〒150-0001<br>東京都渋谷区神宮前 0-0-0<br>ホワイトヒルズ 1F</dd>
+          <dt>TEL</dt>
+          <dd>03-1234-5678</dd>
+          <dt>OPEN</dt>
+          <dd>Open 08:00 - Close 20:00 (L.O. 19:30)</dd>
+          <dt>CLOSED</dt>
+          <dd>水曜日</dd>
+        </dl>
+      </div>
+      <div class="map">GOOGLE MAPS</div>
+    </div>
+    <p class="copy">&copy; 2026 Café Blanc. All Rights Reserved.</p>
+  </footer>
+</body>
+
+</html>

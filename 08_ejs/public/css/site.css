@@ -1,0 +1,63 @@
+/* Café Blanc サイトのスタイル */
+:root { --ink: #292524; --text: #57534e; --mute: #a8a29e; --line: #e7e5e4; --serif: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", serif; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow-x: hidden; color: var(--text); background: #fff; font: 300 16px/1.9 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: var(--ink); }
+main { max-width: 48rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+h1 { margin: 0 0 1rem; font: 400 1.75rem/1.5 var(--serif); letter-spacing: .1em; color: var(--ink); }
+h2 { margin: 0 0 1rem; font: 400 1.2rem/1.5 var(--serif); letter-spacing: .1em; color: var(--ink); }
+
+/* ヘッダー・フッター */
+.site-header { display: flex; justify-content: space-between; align-items: center; padding: 0 1.5rem; height: 4.5rem; border-bottom: 1px solid var(--line); }
+.site-header .logo { font: 1.4rem var(--serif); letter-spacing: .15em; text-decoration: none; }
+.site-header nav { display: flex; gap: 2rem; }
+.site-header nav a { font-size: .8rem; letter-spacing: .2em; color: var(--text); text-decoration: none; }
+.site-header nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .4em; }
+.site-footer { padding: 2rem 1rem; background: #1c1917; color: #78716c; text-align: center; font-size: .7rem; letter-spacing: .2em; }
+.site-footer p { margin: 0; }
+
+/* トップページ */
+.hero { margin: -3rem calc(50% - 50vw) 2rem; padding: 6rem 1.5rem; text-align: center; background: linear-gradient(#ffffffb0, #ffffffb0), url(/images/cafe-hero.avif) center / cover; }
+.hero h1 { margin: 0; font-size: 2.4rem; letter-spacing: .2em; }
+.hero p { margin: .5rem 0 0; color: var(--ink); letter-spacing: .15em; }
+.info dl, .menu-detail dl, main > dl { display: grid; grid-template-columns: 8rem 1fr; gap: .5rem 0; margin: 0; }
+dt { color: var(--mute); font-size: .8rem; letter-spacing: .1em; line-height: 2.4; }
+dd { margin: 0; }
+.chip { display: inline-block; margin-right: .25rem; padding: 0 .75rem; background: #f5f5f4; font-size: .8rem; }
+
+/* メニュー */
+.menu { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.menu li { border-bottom: 1px solid var(--line); }
+.menu a { display: flex; align-items: center; gap: 1rem; padding: 1rem .5rem; text-decoration: none; transition: background .3s; }
+.menu a:hover { background: #fafaf9; }
+.menu .no { width: 1.5rem; color: var(--mute); font: 1rem var(--serif); }
+.menu .name { flex: 1; }
+.menu .price { color: var(--ink); }
+.badge { padding: 0 .6rem; font-size: .7rem; letter-spacing: .1em; }
+.badge.new { background: #fef3c7; color: #92400e; }
+.badge.soldout { background: #fee2e2; color: #b91c1c; }
+.desc { margin: 0 0 2rem; color: #78716c; }
+.stars { color: #d97706; letter-spacing: .1em; }
+.soldout-note { margin: 2rem 0 0; padding: .5rem 1rem; background: #fee2e2; color: #b91c1c; font-size: .9rem; }
+.back { display: inline-block; margin-top: 2rem; font-size: .85rem; }
+
+/* 新作メニュー（トップページ） */
+.new-items { margin-bottom: 3rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1px; padding: 1px; }
+.card { display: flex; flex-direction: column; gap: .25rem; padding: 1.25rem; background: #fff; box-shadow: 0 0 0 1px var(--line); color: var(--ink); text-decoration: none; transition: background .3s; }
+.card:hover { background: #fafaf9; }
+.card .badge { align-self: flex-start; }
+.card strong { font: 400 1.05rem var(--serif); letter-spacing: .05em; }
+.card .text { flex: 1; color: #78716c; font-size: .8rem; line-height: 1.8; }
+.card .price { margin-top: .5rem; text-align: right; }
+.more { font-size: .85rem; }
+
+/* メニューのカテゴリ */
+.menu-group { margin-bottom: 2.5rem; }
+.menu-group h2 { margin: 0 0 .75rem; font: 400 1.1rem var(--serif); letter-spacing: .15em; }
+
+/* お知らせ（トップページ） */
+.news { margin-bottom: 3rem; }
+.news ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.news li { display: flex; gap: 1.5rem; padding: .9rem .5rem; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.news time { flex: none; color: var(--mute); font-family: var(--serif); letter-spacing: .05em; }

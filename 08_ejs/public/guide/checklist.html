@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>修正するところの一覧 | Café Blanc で学ぶ EJS</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+
+<body>
+  <nav class="site-nav">
+    <div class="in">
+      <a class="logo" href="/">Café Blanc</a>
+      <ul>
+        <li><a class="link" href="index.html">HOME</a></li>
+        <li><a class="link" href="basic.html">BASIC</a></li>
+        <li><a class="link" href="tags.html">TAGS</a></li>
+        <li><a class="link" href="control.html">CONTROL</a></li>
+        <li><a class="link" href="layout.html">LAYOUT</a></li>
+        <li><a class="link on" href="checklist.html">CHECK LIST</a></li>
+        <li><a class="link" href="/" target="_blank">SITE ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="copy">
+      <small>CHECKLIST</small>
+      <h1>修正するところの一覧</h1>
+      <p>穴埋め課題（templates/08_ejs）の TODO を、順番に直していきます。終わったらチェックを入れましょう。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>使い方</h2>
+<p>
+  穴埋め課題（<code>templates/08_ejs</code>）には、直すところに <code>TODO 番号</code> のコメントがあります。
+  下の一覧を、<b>上から順番</b>に直していきます。直したら、チェックを入れましょう（ブラウザに保存されます）。
+</p>
+<div class="progress"><b id="done">0</b> / 23 完了<span class="bar"><i id="bar"></i></span></div>
+<p class="note">答えは、<code>ANSWERS.md</code> にあります。まず、自分で考えてから見ましょう。</p>
+<table>
+  <thead><tr><th>やること</th><th>確認</th></tr></thead>
+  <tbody>
+    <tr><td>1 つ直したら</td><td><code>npm run dev</code> で動かして、ブラウザで確認する</td></tr>
+    <tr><td>エラーが出たら</td><td>ターミナルのメッセージと、直したところの綴り（変数名）を確認する</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <section>
+      <h2>server.js: 設定（TODO 1 〜 3）</h2>
+<ul class="checklist">
+  <li>
+    <label>
+      <input type="checkbox" data-id="1">
+      <span class="no">TODO 1</span>
+      <span class="file">server.js</span>
+      <span class="hint">テンプレートエンジンを EJS にする（設定名: view engine）</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="2">
+      <span class="no">TODO 2</span>
+      <span class="file">server.js</span>
+      <span class="hint">レイアウトを有効にする（app.use(expressLayouts)）。使うレイアウトは views/layout.ejs（設定名: layout）</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="3">
+      <span class="no">TODO 3</span>
+      <span class="file">server.js</span>
+      <span class="hint">全ページで使うサイト名を app.locals.siteName に入れる（値は .env の SITE_NAME。なければ 'Café Blanc'）</span>
+    </label>
+  </li>
+</ul>
+    </section>
+
+    <section>
+      <h2>server.js: render()（TODO 4 〜 6）</h2>
+<ul class="checklist">
+  <li>
+    <label>
+      <input type="checkbox" data-id="4">
+      <span class="no">TODO 4</span>
+      <span class="file">server.js</span>
+      <span class="hint">views/index.ejs を render() で表示する。テンプレートに title, shop, news, newItems を渡す</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="5">
+      <span class="no">TODO 5</span>
+      <span class="file">server.js</span>
+      <span class="hint">views/menu/index.ejs を render() で表示する。テンプレートに title, categories, items を渡す</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="6">
+      <span class="no">TODO 6</span>
+      <span class="file">server.js</span>
+      <span class="hint">views/menu/show.ejs を render() で表示する。テンプレートに title, item, category, detail を渡す</span>
+    </label>
+  </li>
+</ul>
+    </section>
+
+    <section>
+      <h2>レイアウトと部品（TODO 7 〜 10）</h2>
+<ul class="checklist">
+  <li>
+    <label>
+      <input type="checkbox" data-id="7">
+      <span class="no">TODO 7</span>
+      <span class="file">views/layout.ejs</span>
+      <span class="hint">include でヘッダーを表示</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="8">
+      <span class="no">TODO 8</span>
+      <span class="file">views/layout.ejs</span>
+      <span class="hint">ページ本体を出力する（変数名は body。エスケープなしのタグで）</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="9">
+      <span class="no">TODO 9</span>
+      <span class="file">views/layout.ejs</span>
+      <span class="hint">include でフッターを表示</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="10">
+      <span class="no">TODO 10</span>
+      <span class="file">views/components/header.ejs</span>
+      <span class="hint">サイト名を表示する（変数 siteName）</span>
+    </label>
+  </li>
+</ul>
+    </section>
+
+    <section>
+      <h2>トップページ（index.ejs）（TODO 11 〜 14）</h2>
+<ul class="checklist">
+  <li>
+    <label>
+      <input type="checkbox" data-id="11">
+      <span class="no">TODO 11</span>
+      <span class="file">views/index.ejs</span>
+      <span class="hint">h1 にお店の名前（shop.name）、p にキャッチコピー（shop.catchcopy）を表示する</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="12">
+      <span class="no">TODO 12</span>
+      <span class="file">views/index.ejs</span>
+      <span class="hint">news を forEach で繰り返し、 li に日付（n.date）を表示する。 li に本文（n.body）を表示する。本文には HTML のタグが入るので、エスケープなしで出力する</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="13">
+      <span class="no">TODO 13</span>
+      <span class="file">views/index.ejs</span>
+      <span class="hint">newItems を forEach で繰り返し、カードの部品（components/card）を include で表示する。部品には、メニュー（item）を渡す</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="14">
+      <span class="no">TODO 14</span>
+      <span class="file">views/index.ejs</span>
+      <span class="hint">店舗情報の部品（components/shop-info）を include で表示する。部品には、店舗情報（shop）を渡す</span>
+    </label>
+  </li>
+</ul>
+    </section>
+
+    <section>
+      <h2>メニュー一覧（menu/index.ejs）（TODO 15 〜 21）</h2>
+<ul class="checklist">
+  <li>
+    <label>
+      <input type="checkbox" data-id="15">
+      <span class="no">TODO 15</span>
+      <span class="file">views/menu/index.ejs</span>
+      <span class="hint">categories ごとにメニューを表示</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="16">
+      <span class="no">TODO 16</span>
+      <span class="file">views/menu/index.ejs</span>
+      <span class="hint">カテゴリ名を表示</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="17">
+      <span class="no">TODO 17</span>
+      <span class="file">views/menu/index.ejs</span>
+      <span class="hint">メニューのリンク: /menu/メニューの id</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="18">
+      <span class="no">TODO 18</span>
+      <span class="file">views/menu/index.ejs</span>
+      <span class="hint">メニュー名を表示</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="19">
+      <span class="no">TODO 19</span>
+      <span class="file">views/menu/index.ejs</span>
+      <span class="hint">NEW バッジを表示: isNew</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="20">
+      <span class="no">TODO 20</span>
+      <span class="file">views/menu/index.ejs</span>
+      <span class="hint">売り切れ バッジを表示: soldOut</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="21">
+      <span class="no">TODO 21</span>
+      <span class="file">views/menu/index.ejs</span>
+      <span class="hint">メニューの価格を表示</span>
+    </label>
+  </li>
+</ul>
+    </section>
+
+    <section>
+      <h2>メニュー詳細（menu/show.ejs）（TODO 22 〜 23）</h2>
+<ul class="checklist">
+  <li>
+    <label>
+      <input type="checkbox" data-id="22">
+      <span class="no">TODO 22</span>
+      <span class="file">views/menu/show.ejs</span>
+      <span class="hint">評価を星で表示する。for で 5 回繰り返し、i が item.rating 以下なら ★、それ以外は ☆</span>
+    </label>
+  </li>
+  <li>
+    <label>
+      <input type="checkbox" data-id="23">
+      <span class="no">TODO 23</span>
+      <span class="file">views/menu/show.ejs</span>
+      <span class="hint">soldOut が true のときだけ、p.soldout-note に「本日は売り切れです」と表示する</span>
+    </label>
+  </li>
+</ul>
+    </section>
+
+    <section>
+      <h2>穴埋めなしのファイル</h2>
+<p>次のファイルは、完成しています。読んで、仕組みを確認しましょう。</p>
+<table>
+  <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td><code>views/components/footer.ejs</code></td><td>フッター（<code>new Date().getFullYear()</code>、<code>siteName</code>）</td></tr>
+    <tr><td><code>views/components/card.ejs</code></td><td>新作メニューのカード 1 枚ぶん（<code>item</code> を受け取る）</td></tr>
+    <tr><td><code>views/components/shop-info.ejs</code></td><td>店舗情報（<code>shop</code> を受け取る）</td></tr>
+    <tr><td><code>data/</code></td><td>お店・メニュー・お知らせのデータ</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <div class="pager">
+      <a href="layout.html">← LAYOUT</a>
+      
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="in">
+      <div>
+        <h2>Café Blanc</h2>
+        <p class="kana">カフェ・ブラン</p>
+        <dl>
+          <dt>ADDRESS</dt>
+          <dd>〒150-0001<br>東京都渋谷区神宮前 0-0-0<br>ホワイトヒルズ 1F</dd>
+          <dt>TEL</dt>
+          <dd>03-1234-5678</dd>
+          <dt>OPEN</dt>
+          <dd>Open 08:00 - Close 20:00 (L.O. 19:30)</dd>
+          <dt>CLOSED</dt>
+          <dd>水曜日</dd>
+        </dl>
+      </div>
+      <div class="map">GOOGLE MAPS</div>
+    </div>
+    <p class="copy">&copy; 2026 Café Blanc. All Rights Reserved.</p>
+  </footer>
+  <script>
+    const KEY = 'ejs-checklist';
+    const boxes = [...document.querySelectorAll('.checklist input')];
+    const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+    boxes.forEach((b) => { b.checked = saved.includes(b.dataset.id); });
+    function update() {
+      const ids = boxes.filter((b) => b.checked).map((b) => b.dataset.id);
+      localStorage.setItem(KEY, JSON.stringify(ids));
+      document.getElementById('done').textContent = ids.length;
+      document.getElementById('bar').style.width = (ids.length / boxes.length * 100) + '%';
+      boxes.forEach((b) => b.closest('li').classList.toggle('done', b.checked));
+    }
+    boxes.forEach((b) => b.addEventListener('change', update));
+    update();
+  </script>
+</body>
+
+</html>

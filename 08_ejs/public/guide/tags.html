@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>料金計算とお知らせ | Café Blanc で学ぶ EJS</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+
+<body>
+  <nav class="site-nav">
+    <div class="in">
+      <a class="logo" href="/">Café Blanc</a>
+      <ul>
+        <li><a class="link" href="index.html">HOME</a></li>
+        <li><a class="link" href="basic.html">BASIC</a></li>
+        <li><a class="link on" href="tags.html">TAGS</a></li>
+        <li><a class="link" href="control.html">CONTROL</a></li>
+        <li><a class="link" href="layout.html">LAYOUT</a></li>
+        <li><a class="link" href="checklist.html">CHECK LIST</a></li>
+        <li><a class="link" href="/" target="_blank">SITE ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="copy">
+      <small>LESSON 08-2</small>
+      <h1>料金計算とお知らせ</h1>
+      <p>&lt;% %&gt;、&lt;%= %&gt;、&lt;%- %&gt; の 3 つのタグを、税込価格の計算とお知らせの表示で使い分けます。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>ASP タグとは</h2>
+<p>
+  EJS では、HTML の中に <code>&lt;% %&gt;</code> の形で JavaScript を書きます。この形を <b>ASP タグ</b>と呼びます。よく使うのは次の 3 つです。
+</p>
+<table>
+  <thead><tr><th>タグ</th><th>名前</th><th>はたらき</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;% 処理 %&gt;</code></td><td>スクリプトタグ</td><td>JavaScript を実行する（何も出力しない）</td></tr>
+    <tr><td><code>&lt;%= 値 %&gt;</code></td><td>出力タグ（エスケープあり）</td><td>値を HTML エスケープして出力する</td></tr>
+    <tr><td><code>&lt;%- 値 %&gt;</code></td><td>出力タグ（エスケープなし）</td><td>値をそのまま出力する</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <section>
+      <h2>&lt;% %&gt; で処理を実行する</h2>
+<p>
+  <b>画面に出さない処理</b>を書きます。<code>if</code> や <code>forEach</code> などの<b>制御構文</b>（08-3）は、このタグで書きます。
+  下は、売り切れのときだけ、メッセージを表示する例です。<code>&lt;% %&gt;</code> の行自体は、何も出力しません。
+</p>
+<div class="code">
+  <div class="bar"><span>views/menu/show.ejs（一部）</span><span>ejs</span></div>
+  <pre><code><span class="e">&lt;% if (item.soldOut) { %&gt;</span>
+<span class="t">&lt;p</span> class="soldout-note"<span class="t">&gt;</span>本日は売り切れです<span class="t">&lt;/p</span><span class="t">&gt;</span>
+<span class="e">&lt;% } %&gt;</span></code></pre>
+</div>
+<table>
+  <thead><tr><th>書き方</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;% if (item.soldOut) { %&gt;</code></td><td>soldOut が true のとき、次の <code>&lt;% } %&gt;</code> までを出力する</td></tr>
+    <tr><td><code>&lt;% } %&gt;</code></td><td>if の終わり（閉じ忘れに注意）</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <section>
+      <h2>計算は server.js で行う</h2>
+<p>
+  メニュー詳細ページの<b>税込価格</b>（店内 10%、持ち帰り 8%）、<b>ポイント</b>（1%）のような計算は、<code>&lt;% %&gt;</code> でテンプレートに書くこともできますが、
+  <b><code>server.js</code> で済ませて、結果だけをテンプレートに渡す</b>のが基本です。テンプレートは、受け取った値の表示に専念できます。
+  計算した値は、<b>1 つのオブジェクト（<code>detail</code>）にまとめて</b>渡すと、<code>render()</code> の引数が増えず、テンプレートでも「元のデータ（<code>item</code>）」と「計算した値（<code>detail</code>）」を区別できます。
+</p>
+<p class="label">1. server.js で計算して、render() で渡す</p>
+<div class="code">
+  <div class="bar"><span>server.js</span><span>js</span></div>
+  <pre><code><span class="c">// 表示用の値を計算して、1 つのオブジェクトにまとめる</span>
+<span class="c">// eatIn: 税込（店内 10%）、takeout: 税込（持ち帰り 8%）、point: ポイント（1%）。小数点以下は切り捨て</span>
+<span class="k">const</span> detail = item &amp;&amp; {
+  eatIn: Math.floor(item.price * 1.1),
+  takeout: Math.floor(item.price * 1.08),
+  point: Math.floor(item.price * 0.01),
+};
+<span class="c">// レンダリング：タイトル、メニュー、カテゴリ、計算した値（detail）をテンプレートに渡す</span>
+res.render(<span class="s">'menu/show'</span>, { title, item, category, detail });</code></pre>
+</div>
+<p class="label">2. テンプレートで表示する</p>
+<div class="code">
+  <div class="bar"><span>views/menu/show.ejs（一部）</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;dt</span><span class="t">&gt;</span>税込（店内）<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+<span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= detail.eatIn %&gt;</span>円<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+<span class="t">&lt;dt</span><span class="t">&gt;</span>税込（持ち帰り）<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+<span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= detail.takeout %&gt;</span>円<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+<span class="t">&lt;dt</span><span class="t">&gt;</span>ポイント<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+<span class="t">&lt;dd</span><span class="t">&gt;</span><span class="e">&lt;%= detail.point %&gt;</span>pt<span class="t">&lt;/dd</span><span class="t">&gt;</span></code></pre>
+</div>
+<div class="frame">
+  <div class="bar"><span>実行結果</span><a href="/menu/2" target="_blank">/menu/2 を開く ↗</a></div>
+  <iframe src="/menu/2" style="height: 580px" title="実行結果 /menu/2"></iframe>
+</div>
+    </section>
+
+    <section>
+      <h2>&lt;%= %&gt; と &lt;%- %&gt; の違い</h2>
+<p>
+  どちらも値を出力しますが、<b>HTML のタグの扱い</b>が違います。
+  <code>&lt;%= %&gt;</code> は <code>&lt;</code> を <code>&amp;lt;</code> のように変換（<b>エスケープ</b>）して文字として表示し、
+  <code>&lt;%- %&gt;</code> は変換せずに HTML として出力します。
+  店長が書いた「お知らせ」に、太字のタグ（<code>&lt;strong&gt;</code>）が入っている場合を見てみましょう。
+</p>
+<p class="label">1. データ（data/news.js）に、お知らせを用意する</p>
+<div class="code">
+  <div class="bar"><span>data/news.js（一部）</span><span>js</span></div>
+  <pre><code>{ date: <span class="s">'2026.12.08'</span>, body: <span class="s">'本日は&lt;strong&gt;17時&lt;/strong&gt;で閉店します'</span> },</code></pre>
+</div>
+<p class="label">2. テンプレートで出力する（お知らせは、自分たちが書く内容なので、エスケープなしで出力）</p>
+<div class="code">
+  <div class="bar"><span>views/index.ejs（一部）</span><span>ejs</span></div>
+  <pre><code><span class="t">&lt;span</span><span class="t">&gt;</span><span class="e">&lt;%- n.body %&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span></code></pre>
+</div>
+<p class="label">3. 2 つの違い</p>
+<table class="compare">
+  <thead><tr><th>書き方</th><th>表示</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;%= n.body %&gt;</code></td><td>本日は&lt;strong&gt;17時&lt;/strong&gt;で閉店します</td></tr>
+    <tr><td><code>&lt;%- n.body %&gt;</code></td><td>本日は<strong>17時</strong>で閉店します</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th></th><th><code>&lt;%= %&gt;</code></th><th><code>&lt;%- %&gt;</code></th></tr></thead>
+  <tbody>
+    <tr><td>タグの扱い</td><td>文字として表示</td><td>HTML として解釈</td></tr>
+    <tr><td>使いどころ</td><td>ふつうの値の表示（基本はこちら）</td><td>include や、信頼できる HTML の出力</td></tr>
+    <tr><td>安全性</td><td>安全</td><td>入力された値を出すのは危険</td></tr>
+  </tbody>
+</table>
+<p class="warn"><b>注意:</b> お客様が書いたクチコミなど、外部から受け取ったデータを <code>&lt;%- %&gt;</code> で出力してはいけません。悪意のあるスクリプトがそのまま実行されます（<b>XSS</b>）。お知らせのように、<b>自分たちだけが書ける内容</b>以外は、<code>&lt;%= %&gt;</code> を使いましょう。</p>
+    </section>
+
+    <section>
+      <h2>そのほかのタグ</h2>
+<table>
+  <thead><tr><th>タグ</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;%# コメント %&gt;</code></td><td>コメント（出力されない。HTML のコメントと違い、ブラウザに送られない）</td></tr>
+    <tr><td><code>&lt;%%</code></td><td>「&lt;%」という文字そのものを出力する</td></tr>
+    <tr><td><code>&lt;%_ %&gt;</code> / <code>&lt;%= _%&gt;</code></td><td>前後の空白や改行を取り除く（<code>_</code> や <code>-</code> を付ける）</td></tr>
+  </tbody>
+</table>
+    </section>
+
+    <section class="exercise">
+      <h2>✏️ 直してみよう</h2>
+<table>
+  <thead><tr><th>直すファイル</th><th>やること</th></tr></thead>
+  <tbody>
+    <tr><td><code>data/news.js</code><br><code>views/index.ejs</code></td><td><b>問題1</b> <code>n.body</code>（<code>data/news.js</code> の 1 つめ）の値を <code>'&lt;em&gt;新作ほうじ茶ラテ&lt;/em&gt;が登場しました'</code> に変えて、トップページの表示を確かめる。次に、<code>index.ejs</code> の <code>&lt;%- n.body %&gt;</code> を <code>&lt;%= n.body %&gt;</code> に変えて、違いを確かめる</td></tr>
+    <tr><td><code>server.js</code></td><td><b>問題2</b> ポイントを、本体価格の 1% から <b>2%</b> に変えて、メニュー詳細の表示を確かめる</td></tr>
+  </tbody>
+</table>
+<details>
+  <summary>答えを見る</summary>
+<p>問題1: <code>&lt;%- n.body %&gt;</code> では<em>新作ほうじ茶ラテ</em>が斜体で表示され、<code>&lt;%= n.body %&gt;</code> では <code>&lt;em&gt;</code> のタグがそのまま文字で表示されます。</p>
+<p class="label">問題2: server.js</p>
+<div class="code">
+  <div class="bar"><span>server.js（detail の中）</span><span>js</span></div>
+  <pre><code>point: Math.floor(item.price * 0.02),   <span class="c">// 0.01 → 0.02</span></code></pre>
+</div>
+</details>
+    </section>
+
+    <div class="pager">
+      <a href="basic.html">← BASIC</a>
+      <a class="next" href="control.html">CONTROL →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="in">
+      <div>
+        <h2>Café Blanc</h2>
+        <p class="kana">カフェ・ブラン</p>
+        <dl>
+          <dt>ADDRESS</dt>
+          <dd>〒150-0001<br>東京都渋谷区神宮前 0-0-0<br>ホワイトヒルズ 1F</dd>
+          <dt>TEL</dt>
+          <dd>03-1234-5678</dd>
+          <dt>OPEN</dt>
+          <dd>Open 08:00 - Close 20:00 (L.O. 19:30)</dd>
+          <dt>CLOSED</dt>
+          <dd>水曜日</dd>
+        </dl>
+      </div>
+      <div class="map">GOOGLE MAPS</div>
+    </div>
+    <p class="copy">&copy; 2026 Café Blanc. All Rights Reserved.</p>
+  </footer>
+</body>
+
+</html>

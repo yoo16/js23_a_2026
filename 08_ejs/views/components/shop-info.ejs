@@ -1,0 +1,17 @@
+<section class="info">
+  <h2>店舗情報</h2>
+  <dl>
+    <dt>住所</dt>
+    <dd><%= shop.address %></dd>
+    <dt>営業時間</dt>
+    <dd><%= shop.open %> 〜 <%= shop.close %></dd>
+    <dt>定休日</dt>
+    <dd><%= shop.closed %></dd>
+    <dt>設備</dt>
+    <dd>
+      <% shop.features.forEach((feature) => { %>
+      <span class="chip"><%= feature %></span>
+      <% }) %>
+    </dd>
+  </dl>
+</section>
