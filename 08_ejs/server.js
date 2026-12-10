@@ -19,16 +19,16 @@ app.use(express.static('public'));
 
 // テンプレートエンジンを EJS にする（テンプレートは views/ に置く）
 // TODO 1: テンプレートエンジンを EJS にする（設定名: view engine）
-// app.set('view engine', 'ejs');
+app.set('view engine', 'ejs');
 
 // レイアウトを有効にする（ルーティングより前に書く）
 // TODO 2: レイアウトを有効にする（app.use(expressLayouts)）。使うレイアウトは views/layout.ejs（設定名: layout）
-// app.use(expressLayouts);
-// app.set('layout', 'layout');
+app.use(expressLayouts);
+app.set('layout', 'layout');
 
 // 全ページで使う値は app.locals に入れる
 // TODO 3: 全ページで使うサイト名を app.locals.siteName に入れる（値は .env の SITE_NAME。なければ 'Café Blanc'）
-// app.locals.siteName = process.env.SITE_NAME || '';
+app.locals.siteName = process.env.SITE_NAME || '';
 
 // ===================================================================
 // ルーティング
@@ -41,8 +41,8 @@ app.get('/', (req, res) => {
   // レンダリング：タイトル、ショップ情報、ニュース、新作メニューをテンプレートに渡す
   // TODO 4: views/index.ejs を render() で表示する。テンプレートに title, shop, news, newItems を渡す
   // この行をコメントアウトして、res.render() を使うように修正する
-  res.send("app.get('/') の中を修正して views/index.ejs を render() で EJS で表示してください。");
-  // res.render('index', { title: 'トップ', shop, news, newItems });
+  // res.send("app.get('/') の中を修正して views/index.ejs を render() で EJS で表示してください。");
+  res.render('index', { title: 'トップ', shop, news, newItems });
 });
 
 // メニュー一覧
