@@ -49,6 +49,7 @@ app.get('/', (req, res) => {
 app.get('/menu', (req, res) => {
   // レンダリング：タイトル、カテゴリ、メニューをテンプレートに渡す
   // TODO 5: views/menu/index.ejs を render() で表示する。テンプレートに title, categories, items を渡す
+  res.render('menu/index', { title: 'メニューリスト', categories, items });
 });
 
 // メニュー詳細（例: /menu/2）
