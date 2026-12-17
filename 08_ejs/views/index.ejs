@@ -19,6 +19,9 @@
   <h2>新作メニュー</h2>
   <div class="cards">
     <!-- TODO 13: newItems を forEach で繰り返し、カードの部品（components/card）を include で表示する。部品には、メニュー（item）を渡す -->
+    <% newItems.forEach((item) => { %>
+    <%- include('components/card', { item }) %>
+    <% }) %>
   </div>
   <p><a class="more" href="/menu">メニューをすべて見る →</a></p>
 </section>
