@@ -6,12 +6,14 @@
   <h2>お知らせ</h2>
   <ul>
     <!-- TODO 12: news を forEach で繰り返し、-->
+    <% news.forEach((n) => { %>
     <li>
       <!-- TODO 12: li に日付（n.date）を表示する。 -->
-      <span class="date"></span>
+      <span class="date"><%= n.date %></span>
       <!-- TODO 12: li に本文（n.body）を表示する。本文には HTML のタグが入るので、エスケープなしで出力する -->
-      <span class="body"></span>
+      <span class="body"><%- n.body %></span>
     </li>
+    <% }) %>
   </ul>
 </section>
 
