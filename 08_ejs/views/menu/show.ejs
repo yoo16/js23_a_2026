@@ -16,6 +16,7 @@
   <dt>評価</dt>
   <dd class="stars">
     <!-- TODO 22: 評価を星で表示する。for で 5 回繰り返し、i が item.rating 以下なら ★、それ以外は ☆ -->
+    <% for (let i = 1; i <= 5; i++) { %><%= i <= item.rating ? '★' : '☆' %><% } %>
   </dd>
 </dl>
 
