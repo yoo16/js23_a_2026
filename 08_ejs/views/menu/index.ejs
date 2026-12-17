@@ -1,28 +1,20 @@
 <h1>メニュー</h1>
 
-<!-- TODO 15: categories ごとにメニューを表示 -->
-<% [].forEach((category) => { %>
+<% categories.forEach((category) => { %>
 <section class="menu-group">
-  <!-- TODO 16: カテゴリ名を表示 -->
   <h2><%= category.name %></h2>
   <ul class="menu">
-    <!-- アイテムをカテゴリごとにフィルターして繰り返し -->
     <% items.filter((item) => item.category === category.id).forEach((item, index) => { %>
     <li>
-      <!-- TODO 17: メニューのリンク: /menu/メニューの id -->
-      <a href="">
-        <!-- TODO 18: メニュー名を表示 -->
-        <span class="name"></span>
-        <!-- TODO 19: NEW バッジを表示: isNew -->
-        <% if (false) { %>
+      <a href="/menu/<%= item.id %>">
+        <span class="name"><%= item.name %></span>
+        <% if (item.isNew) { %>
         <span class="badge new">NEW</span>
         <% } %>
-        <!-- TODO 20: 売り切れ バッジを表示: soldOut -->
-        <% if (false) { %>
+        <% if (item.soldOut) { %>
         <span class="badge soldout">売り切れ</span>
         <% } %>
-        <!-- TODO 21: メニューの価格を表示 -->
-        <span class="price">円</span>
+        <span class="price"><%= item.price %>円</span>
       </a>
     </li>
     <% }) %>
