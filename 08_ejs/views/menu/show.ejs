@@ -20,6 +20,10 @@
 </dl>
 
 <!-- TODO 23: soldOut が true のときだけ、p.soldout-note に「本日は売り切れです」と表示する -->
+<% if (item.soldOut) { %>
+<p class="soldout-note">本日は売り切れです</p>
+<% } %>
+
 <% } else { %>
 <h1>メニューが見つかりません</h1>
 <p class="desc">指定されたメニューは、ありません。</p>

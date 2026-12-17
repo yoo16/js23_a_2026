@@ -70,6 +70,7 @@ app.get('/menu/:id', (req, res) => {
   };
   // レンダリング：タイトル、メニュー、カテゴリ、計算した値（detail）をテンプレートに渡す
   // TODO 6: views/menu/show.ejs を render() で表示する。テンプレートに title, item, category, detail を渡す
+  res.render('menu/show', { title, category, item, detail });
 });
 
 // サーバの起動
